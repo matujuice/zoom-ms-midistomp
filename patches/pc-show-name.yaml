@@ -1,0 +1,26 @@
+# Show the patch name after a MIDI Program Change (issue #87). MS-70CDR 2.10 OS.
+# Stock midi_channel_msg loads a PC with callp 0xC00B8A74 at 0xC00ADF88 and
+# shows nothing; the footswitch step and the patch list show the name for 1.5 s.
+# The callp goes to a wrapper that loads the patch, then shows the name the
+# same way. Covers the CC 80/81 step too (it enters as a PC).
+# The hex below is generated from asm/pc_show_name/pc_name.S with
+#   zoomms asm <file> --addr 0xC00F2E00 --section
+# and tests/test_pc_show_name_patch.py checks it still matches the source.
+name: pc-show-name
+description: Program Change shows the patch name, as a footswitch patch change does
+builds: [ms70cdr-2.10]
+write:
+  # callp 0xC00B8A74 -> callp 0xC00F2E00 (same packet; pc-force-reload's mvk -1,b4 rides along)
+  - model: ms70cdr-2.10
+    addr: 0xC00ADF88
+    expect: "935e1510"
+    data: "13d08910"
+section:
+  # The wrapper, in DDR in the free gap 0xC00F2D40-0xC00F3000
+  - model: ms70cdr-2.10
+    addr: 0xC00F2E00
+    source: asm/pc_show_name/pc_name.S
+    data: >-
+      f654bc012a3ac502ea05e002620314002a0e9701ea07e001004000006e500000
+      006000005a2a000010050020008000002a84e6026a06e002620314002a249701
+      ea07e00100400000e652bc010060000062030c00008000000000000000000000
