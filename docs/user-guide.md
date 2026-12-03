@@ -617,7 +617,8 @@ the beat and restart on the downbeat.
 
 ### CC chart: effects
 
-Any channel unless MIDI CHANNEL is set. Effect n is the n-th effect of the patch.
+Any channel unless MIDI CHANNEL is set. Effect n is the effect in slot n, not the n-th effect present: on a
+patch with empty slots, the slot numbers still count from 1. A CC for an empty slot does nothing audible.
 
 | | Effect 1 | Effect 2 | Effect 3 | Effect 4 | Effect 5 | Effect 6 |
 |---|---|---|---|---|---|---|

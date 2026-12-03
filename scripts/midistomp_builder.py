@@ -171,7 +171,9 @@ def run(args: list[str]) -> int:
         print("No pedal chosen. Nothing was written.")
         return 1
     # Two files from one drag: stock 300 MHz, and an opt-in 360 MHz overclock
-    # build for pedals that have been tested at that clock (70CDR, 60B).
+    # build for pedals that have been tested at that clock (70CDR, 60B). One
+    # MS-50G froze on patch changes at 360 MHz (issue #79); still built, but
+    # the final message below warns for that pedal.
     builds = [(updater.with_name(out_name(OUT_NAME_MAC if mac else OUT_NAME, pedal)), None),
               (updater.with_name(out_name(OUT_NAME_OC_MAC if mac else OUT_NAME_OC, pedal)), "360f")]
     for out, cpu in builds:
@@ -198,7 +200,9 @@ def run(args: list[str]) -> int:
             else:
                 print(f"\nCould not sign it. In Terminal run:\n{sign}")
         done.append(out)
-    print(f"\nDone: {done[0]} (for the {dict(PEDALS)[pedal]})\nAlso built: {done[1]} (360 MHz overclock, only on a pedal tested at that clock)"
+    oc_note = ("froze on patch changes on a tested MS-50G; stick to the normal build on that pedal until more units are tested"
+               if pedal == "ms50g" else "only on a pedal tested at that clock")
+    print(f"\nDone: {done[0]} (for the {dict(PEDALS)[pedal]})\nAlso built: {done[1]} (360 MHz overclock, {oc_note})"
           "\nFlash the one you want in update mode (see the MIDISTOMP user guide).")
     return 0
 
