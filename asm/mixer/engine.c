@@ -189,13 +189,14 @@ void engine_run(void)
             }
         else {
             /* A NaN bus (a stock effect reading a slot's stale ctx[3], pack
-             * #41 / #90) must not reach POST as a NaN sample here: scrubbing
-             * only in limit(), after POST runs, is too late to stop a POST
-             * effect's own feedback state from latching onto it. */
+             * #41 / #90) is silenced on its own before the sum: 0 x NaN is
+             * NaN, so it would kill the other bus too, and POST effects
+             * would latch it before limit() runs. */
             for (i = 0; i < 16; i++) {
-                float v = G[G_CA] * A[i] + G[G_CB] * F[i];
-                float a = v < 0.0f ? -v : v;
-                F[i] = a <= 1e30f ? v : 0.0f;
+                float a = A[i], b = F[i];
+                if (!(a * 0.0f == 0.0f)) a = 0.0f;  /* NaN or Inf */
+                if (!(b * 0.0f == 0.0f)) b = 0.0f;
+                F[i] = G[G_CA] * a + G[G_CB] * b;
             }
             if (out == 1)
                 mono(F);
