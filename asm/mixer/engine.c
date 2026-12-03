@@ -181,15 +181,22 @@ void engine_run(void)
             A[i] = F[i];
         feed(S, G[G_B], mode == 2, 8);
         run(BUS_B, 3);
-        if (out == 2)                           /* Split: A -> L, B -> R */
+        if (out == 2)                           /* Split: A -> L, B -> R, never combined */
             for (i = 0; i < 8; i++) {
                 float b = F[i] + F[i + 8];
                 F[i] = G[G_CA] * (A[i] + A[i + 8]) * 0.5f;
                 F[i + 8] = G[G_CB] * b * 0.5f;
             }
         else {
-            for (i = 0; i < 16; i++)
-                F[i] = G[G_CA] * A[i] + G[G_CB] * F[i];
+            /* A NaN bus (a stock effect reading a slot's stale ctx[3], pack
+             * #41 / #90) must not reach POST as a NaN sample here: scrubbing
+             * only in limit(), after POST runs, is too late to stop a POST
+             * effect's own feedback state from latching onto it. */
+            for (i = 0; i < 16; i++) {
+                float v = G[G_CA] * A[i] + G[G_CB] * F[i];
+                float a = v < 0.0f ? -v : v;
+                F[i] = a <= 1e30f ? v : 0.0f;
+            }
             if (out == 1)
                 mono(F);
         }
