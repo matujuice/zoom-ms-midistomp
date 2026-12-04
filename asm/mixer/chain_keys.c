@@ -372,6 +372,27 @@ void blit_fb(unsigned char fb[64][16])
     BLIT(0, 0, 0, 128, 64, pg);
 }
 
+/* #90: the OS zeroes the six effect arenas (0xAC440 B from 0xC022D000, one per slot)
+ * only at boot (0xC00DA28C), so a reloaded slot keeps the last effect's data: NaN
+ * left by an unsealed ZDL mutes a stock delay. chain_vec.asm arena_e calls this from
+ * the effect reload's entry (0xC00AF2E4, UI task: zero audio cost). The audio skips
+ * the slot while its arena is cleared, as some callers don't mute it first. */
+#define ARENA(s) (0xC022D000u + 0xAC440u * (s))
+#define FX_FN ((void (*volatile *)(void *))0xC00EE930)     /* audio function of each slot (engine.c FX_TABLE) */
+#pragma CODE_SECTION(fx_skip, ".mtext")                     /* the C space is full: build_mixer_ui.py MID_ADDR */
+#pragma CODE_SECTION(arena_clear, ".mtext")
+static void fx_skip(void *ctx) { }
+void arena_clear(int slot)
+{
+    void (*fn)(void *);
+    if ((unsigned)slot >= 6 || *(volatile unsigned *)(0xC00EE430 + 12 * slot) - ARENA(slot) >= 0xAC440u)
+        return;                                         /* ctx[3] desc[0] is not in this slot's arena: leave it */
+    fn = FX_FN[slot];
+    FX_FN[slot] = fx_skip;
+    MEMSET((void *)ARENA(slot), 0, 0xAC440u);
+    FX_FN[slot] = fn;
+}
+
 /* Every 16 ms (mixer.S poll, the switch task): the IDLE KALEIDO timer, the knob 2
  * long press as a key event, and a display redraw (Event flag 0x40) when LIMIT changes. */
 void chain_poll(void)
