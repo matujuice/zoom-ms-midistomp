@@ -21,6 +21,7 @@ sections. Every patch has its own fixed addresses, so none overlap; only the ord
 | pc-force-reload | - | one write (Program Change reloads the saved patch) |
 | pc-show-name | - | one write + a DDR wrapper at 0xC00F2E00 (Program Change shows the patch name) |
 | sysex-fx-slots | - | one write (SysEx 0x31 edits all six slots; the 0x31 patch-name edit goes) |
+| arena-nan-fix | mixer-m2 | wipes a slot's `ctx[3]` DDR arena when its effect ID changes (`0xC00AF2E4`) and scrubs `NaN`/`Inf` in `F[0..15]` before `mixer-m2`'s parallel bus combine (`0xC0105008`, DDR code at `0xC00F2E60`) |
 | identity-tag | - | one write; the tag follows the release version |
 | looper | midi-cc, midi-clock, tempo-hold | takes over midi-clock's poll trampoline, calls the CC handler and tempo-hold's hold/toggle hooks, uses transport word 6 |
 | mixer-m2 (Mixer + Perform mode) | midi-cc, midi-clock, midi-settings; looper optional | poll trampoline at 0xC00C82D0 accepts midi-clock's or looper's bytes; relinks midi-cc's step; adds to the midi-settings menu |

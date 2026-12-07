@@ -616,7 +616,8 @@ LONG = {"SUBU": lambda a, b: ((a & M32) - (b & M32)) & 0xFFFFFFFFFF, "ADDU": lam
 ALU2 = {"NEG": lambda a: -a, "NOT": lambda a: ~a, "ABS": lambda a: abs(s32(a)),
         "NORM": lambda a: 31 - (s32(a) ^ (s32(a) >> 31)).bit_length(),
         "INTSP": lambda a: _b(s32(a)), "INTSPU": lambda a: _b(a & M32),
-        "SPINT": lambda a: round(_f(a)), "SPTRUNC": lambda a: int(_f(a))}   # SPINT: FADCR round to nearest
+        "SPINT": lambda a: round(_f(a)), "SPTRUNC": lambda a: int(_f(a)),
+        "RCPSP": lambda a: _b(1.0 / _f(a)) if _f(a) != 0 else 0x7F800000}   # SPINT: FADCR round to nearest
 ALU2 = {k: v for k, v in ALU2.items() if v is not None}
 LAT = {"MPY": 1, "MPYU": 1, "MPYSU": 1, "MPYUS": 1, "MPYH": 1, "MPYHU": 1, "MPYHL": 1, "MPYLH": 1,
        "MPYHLU": 1, "MPYLHU": 1, "MPYI": 8, "MPY32": 3, "MPY32U": 3, "MPYLI": 3, "MPYHI": 3,

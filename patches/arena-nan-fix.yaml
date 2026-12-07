@@ -1,0 +1,43 @@
+# Clear per-slot ctx[3] SDRAM arena on effect change & scrub NaN/Inf per bus (issue #99).
+# MS-70CDR 2.10 OS + mixer-m2.
+#
+# 1. Stock load_slot_effect (0xC00AF2E4) enters with callp .S1 0xC00E14C0, A3
+#    (__c6xabi_push_rts). Retargeted to 0xC00F2E60 (+0): pushes the RTS frame,
+#    and whenever a non-empty effect ID (B4 != 0) differs from the last ID
+#    loaded in that slot (A4 in 0..5), mutes FX_TABLE[slot] and zeroes the
+#    slot's SDRAM arena (0xC00EE430 + 12*slot) via OS memset (0xC00DBAE0).
+# 2. mixer-m2's run() epilogue at 0xC0105008 (|| [!B0] B.S2 B3) is retargeted
+#    to 0xC00F2E68 (+8): scrubs F[0..15] (0x11F03738) so NaN/Inf on a zero-gain
+#    or muted parallel bus never poisons the clean bus via 0.0f * NaN == NaN.
+name: arena-nan-fix
+description: Wipe slot SDRAM arena on effect change and scrub per-bus NaN/Inf before parallel mix
+builds: [ms70cdr-2.10]
+write:
+  # load_slot_effect prologue: callp .S1 0xC00E14C0, A3 -> callp .S1 0xC00F2E60, A3
+  - model: ms70cdr-2.10
+    addr: 0xC00AF2E4
+    expect: "103c6410"
+    data: "10708710"
+  # mixer-m2 run() epilogue: || [!B0] B.S2 B3 -> || [!B0] B.S2 0xC00F2E68
+  - model: ms70cdr-2.10
+    addr: 0xC0105008
+    expect: "62030c30"
+    data: "12cddb3f"
+section:
+  # Vectors, wrappers, and 6-slot last_id table in DDR free gap 0xC00F2E60-0xC00F3000
+  - model: ms70cdr-2.10
+    addr: 0xC00F2E60
+    source: asm/arena_nan_fix/arena_nan_fix.S
+    data: >-
+      1202000000800000121f0000008000002a608a026a07e0026203140028449701
+      e807e00100400000d90f1005da0f100558a31800f8092800101800d000800000
+      28d49702e807e002664a950200600000764a1505da0f28001014003000800000
+      7a4a15001010002000800000a06ca802a04c280378a098022818720368076003
+      78c09402640214026442140300600000280080026810e002f88b1400100c00c0
+      00800000d80f1800100800d0008000002800800268088002f8c91400100800c0
+      008000002a70dd02ea06e002620314002aa09701ea07e0015aa3000200200000
+      2a74f9026a05e00262031400d90f2802da0f280200600000289c1b0268f80802
+      28657903e8a438035aa3200058a38003640310015ae0030000400000c8ff8b02
+      f8a91800d80f1cc1c8ff8f02f8a99800d80f9c814437100112feff2f00800000
+      62030c0000800000000000000000000000000000000000000000000000000000
+      464e414e00000000000000000000000000000000000000000000000000000000
