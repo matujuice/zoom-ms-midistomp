@@ -3,7 +3,7 @@
  * Audio side: diag_end, called by asm/mixer/engine.c at the end of each block while the
  * SYSTEM screen or the MENU list is open (diag_poll sets MAGIC; zero cost otherwise), sums 4096
  * blocks (0.74 s) and publishes the averages. TSCL stops while the OS idles, so the TSCL
- * period between two block starts counts busy cycles only: period / 54422 = CPU load.
+ * period between two block starts counts busy cycles only: period / the block length at the clock in use = CPU load.
  * Built by scripts/build_diag_ui.py. No libc, no RTS (no / % by variables), no B14. */
 
 #define FN(addr, ret, args) ((ret (*) args)(addr))
@@ -44,6 +44,7 @@ extern __cregister volatile unsigned int TSCL;
 /* ---- audio side ------------------------------------------------------------------------ */
 static unsigned w_n, w_per, w_ch, w_chmax, w_own, w_cyc[7], w_cmax[7], w_late;
 static unsigned prev, own, polls, late_at, hold;
+static int k14 = 16384;                /* 54422 / block length at the clock in use, Q14: cycles -> 300 MHz cycles */
 static volatile int restart;            /* diag_poll turned the timing on: skip a block */
 static struct {                         /* SysEx 06 sends it as it is */
     unsigned per, ch, chmax, own, cyc[7], cmax[7], late, win, midi, late_total, period, dsp[6];
@@ -293,7 +294,9 @@ static char *dec(char *b, int t, const char *u)
     return b;
 }
 
-static char *pc(char *b, int cycles) { return dec(b, (int)(cycles * (1000.0f / PERIOD) + 0.5f), "%"); }
+/* cycles -> tenths of % of the block at the clock in use */
+static int pm(int cycles) { return (int)((cycles * k14 >> 14) * (1000.0f / PERIOD) + 0.5f); }
+static char *pc(char *b, int cycles) { return dec(b, pm(cycles), "%"); }
 
 static int len(const char *s) { int n = 0; while (s[n]) n++; return n; }
 
@@ -354,7 +357,7 @@ static void page_load(void)
     put("CPU PEAK", pc(b1, peak), 0);
     put("AUDIO", pc(b1, pub.ch), 0);
     put("AUDIO MAX", pc(b1, pub.chmax), 0);
-    put("FREE", dec(b1, 1000 - (int)(pub.per * (1000.0f / PERIOD) + 0.5f), "%"), 0);
+    put("FREE", dec(b1, 1000 - pm(pub.per), "%"), 0);
     SNPRINTF(b1, 12, "%d", pub.late); put("LATE", b1, 0);
     SNPRINTF(b1, 12, "%d", pub.late_total); put("LATE TOTAL", b1, 0);
     SNPRINTF(b1, 12, "%d/300", (int)((unsigned)(dsp_total() + 5) * 52429u >> 19)); put("DSP", b1, 0);
@@ -441,6 +444,7 @@ int diag_poll(void)
         unsigned w = OC_WORD;                   /* 0x0221D56A = 360F, 0x0221E06A = 408F */
         late_at = w == 0x0221E06Au ? 81600u : w == 0x0221D56Au ? 71837u : LATE;
         pub.period = w == 0x0221E06Au ? 74014 : w == 0x0221D56Au ? 65306 : 54422;
+        k14 = w == 0x0221E06Au ? 12047 : w == 0x0221D56Au ? 13653 : 16384;
         restart = 1;
         MAGIC = 0x47414944u;                    /* "DIAG" */
     } else if (!on) MAGIC = 0;
@@ -493,7 +497,7 @@ int diag_menu(int a, int b, int c, int d)
     int r = MENU_DRAW(a, b, c, d);
     if (MODE != 11 || SCREEN != 0) return r;
     badge(14, 5, 11, (unsigned)(dsp_total() + 5) * 52429u >> 19, 0, 1);        /* DSP, 5 = S */
-    badge(10, 11, 12, (unsigned)(int)(pub.per * (100.0f / PERIOD) + 0.5f),
+    badge(10, 11, 12, (unsigned)(pm(pub.per) + 5) * 52429u >> 19,
           BATTERY_LEVEL() < 5 ? -111 : -126, 0);              /* CPU, left of the battery icon */
     FB_DIRTY |= 1;
     return r;
