@@ -379,17 +379,23 @@ void blit_fb(unsigned char fb[64][16])
  * the slot while its arena is cleared, as some callers don't mute it first. */
 #define ARENA(s) (0xC022D000u + 0xAC440u * (s))
 #define FX_FN ((void (*volatile *)(void *))0xC00EE930)     /* audio function of each slot (engine.c FX_TABLE) */
-#pragma CODE_SECTION(fx_skip, ".mtext")                     /* the C space is full: build_mixer_ui.py MID_ADDR */
-#pragma CODE_SECTION(arena_clear, ".mtext")
 static void fx_skip(void *ctx) { }
-void arena_clear(int slot)
+static unsigned last_fx[6];                                 /* effect id last loaded per slot (idea: PR 91, KohutYan) */
+#pragma CODE_SECTION(arena_clear, ".mtext")
+#pragma FUNCTION_OPTIONS(arena_clear, "--opt_for_space=3")
+void arena_clear(int slot, unsigned fx)
 {
     void (*fn)(void *);
-    if ((unsigned)slot >= 6 || *(volatile unsigned *)(0xC00EE430 + 12 * slot) - ARENA(slot) >= 0xAC440u)
+    double *p, *e;
+    if ((unsigned)slot >= 6 || last_fx[slot] == fx)
+        return;                                         /* same effect reloaded: keep its tail, skip the 705 KB clear */
+    last_fx[slot] = fx;
+    p = (double *)ARENA(slot);
+    if (*(volatile unsigned *)(0xC00EE430 + 12 * slot) - (unsigned)p >= 0xAC440u)
         return;                                         /* ctx[3] desc[0] is not in this slot's arena: leave it */
     fn = FX_FN[slot];
     FX_FN[slot] = fx_skip;
-    MEMSET((void *)ARENA(slot), 0, 0xAC440u);
+    for (e = p + 0xAC440u / 8; p < e; p++) *p = 0;      /* inline: a MEMSET call doesn't fit the mid area */
     FX_FN[slot] = fn;
 }
 

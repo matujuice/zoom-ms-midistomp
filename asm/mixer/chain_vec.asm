@@ -151,7 +151,7 @@ arena_e:                                ; the stock first instruction was callp 
         STW     .D2T1   A3, *+B15(4)
         STW     .D2T1   A4, *+B15(8)
         STW     .D2T2   B4, *+B15(12)
-        CALLP   .S2     arena_clear, B3
+        CALLP   .S2     arena_clear, B3     ; arena_clear(A4 = slot, B4 = effect id)
         LDW     .D2T2   *+B15(12), B4
         LDW     .D2T1   *+B15(8), A4
         LDW     .D2T1   *+B15(4), A3
