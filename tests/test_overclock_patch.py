@@ -5,7 +5,7 @@ import pytest
 from zoomms import asm, patcher
 
 ROOT = Path(__file__).resolve().parent.parent
-SPEEDS = ["360f"]  # 408F failed on both test pedals (51ba9bb)
+SPEEDS = ["360f", "408f"]  # 408F failed on both test pedals (51ba9bb) before the SPI divider writes
 
 
 @pytest.mark.skipif(not asm.available(), reason="tic6x binutils not installed")
@@ -27,5 +27,7 @@ def test_jumps_to_section_then_os(speed):
 def test_dsp_limit_write_expects_dsp_limit_result(speed):
     # cpu-* comes after dsp-limit and rewrites the same word: its expect must be what dsp-limit wrote
     lim = {w["addr"]: w["data"] for w in patcher.load(ROOT / "patches/dsp-limit.yaml")["write"]}
-    for w in patcher.load(ROOT / f"patches/cpu-{speed}.yaml")["write"]:
+    ws = [w for w in patcher.load(ROOT / f"patches/cpu-{speed}.yaml")["write"] if w["addr"] in lim]
+    assert ws
+    for w in ws:
         assert w["expect"] == lim[w["addr"]]
