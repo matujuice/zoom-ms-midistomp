@@ -438,9 +438,9 @@ int diag_poll(void)
     polls++;
     if (hold) hold--;
     if (on && !MAGIC) {
-        int oc = OC_WORD == 0x0221D56Au;
-        late_at = oc ? 71837u : LATE;
-        pub.period = oc ? 65306 : 54422;
+        unsigned w = OC_WORD;                   /* 0x0221D56A = 360F, 0x0221E06A = 408F */
+        late_at = w == 0x0221E06Au ? 81600u : w == 0x0221D56Au ? 71837u : LATE;
+        pub.period = w == 0x0221E06Au ? 74014 : w == 0x0221D56Au ? 65306 : 54422;
         restart = 1;
         MAGIC = 0x47414944u;                    /* "DIAG" */
     } else if (!on) MAGIC = 0;
