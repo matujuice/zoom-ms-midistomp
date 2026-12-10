@@ -32,6 +32,7 @@ static unsigned dg_cyc[7];      /* [0] perf_block, [1 + s] slot s (diag_end clea
 #define F ((float *)0x11F03738)         /* ctx[5], the chain signal */
 #define S ((float *)0x11F03B80)         /* split copy (free L1D, M0) */
 #define A ((float *)0x11F03BC0)         /* bus A result */
+#define ACC ((float *)0x11F03778)       /* ctx[6]: direct-to-output (LineSel), stock adds it after the chain */
 #define FX_TABLE ((void (*const *)(void *))0xC00EE930)  /* audio function of each slot */
 #define STATE0 0x11F03000u              /* slot state blocks, 212 B each */
 #define SLOT_VAR (*(volatile int *)(0xC00EF748 + 576))  /* B14+576: slot being run */
@@ -196,6 +197,10 @@ void engine_run(void)
         run(POST, 3);
     }
 
+    for (i = 0; i < 16; i++) {          /* Acc through Master, the limiter and MASTER too, not after them */
+        F[i] += ACC[i];
+        ACC[i] = 0.0f;
+    }
     sm(&MASTER_G, pct(S_MASTER));
     sm(&G[G_MR], pct(par && out == 2 ? S_MR : S_MASTER));
     gain2(F, MASTER_G, G[G_MR]);
