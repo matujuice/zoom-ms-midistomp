@@ -182,15 +182,23 @@ void engine_run(void)
             A[i] = F[i];
         feed(S, G[G_B], mode == 2, 8);
         run(BUS_B, 3);
-        if (out == 2)                           /* Split: A -> L, B -> R */
+        if (out == 2)                           /* Split: A -> L, B -> R, never combined */
             for (i = 0; i < 8; i++) {
                 float b = F[i] + F[i + 8];
                 F[i] = G[G_CA] * (A[i] + A[i + 8]) * 0.5f;
                 F[i + 8] = G[G_CB] * b * 0.5f;
             }
         else {
-            for (i = 0; i < 16; i++)
-                F[i] = G[G_CA] * A[i] + G[G_CB] * F[i];
+            /* A NaN bus (a stock effect reading a slot's stale ctx[3], pack
+             * #41 / #90) is silenced on its own before the sum: 0 x NaN is
+             * NaN, so it would kill the other bus too, and POST effects
+             * would latch it before limit() runs. */
+            for (i = 0; i < 16; i++) {
+                float a = A[i], b = F[i];
+                if (!(a * 0.0f == 0.0f)) a = 0.0f;  /* NaN or Inf */
+                if (!(b * 0.0f == 0.0f)) b = 0.0f;
+                F[i] = G[G_CA] * a + G[G_CB] * b;
+            }
             if (out == 1)
                 mono(F);
         }

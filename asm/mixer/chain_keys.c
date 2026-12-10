@@ -372,6 +372,33 @@ void blit_fb(unsigned char fb[64][16])
     BLIT(0, 0, 0, 128, 64, pg);
 }
 
+/* #90: the OS zeroes the six effect arenas (0xAC440 B from 0xC022D000, one per slot)
+ * only at boot (0xC00DA28C), so a reloaded slot keeps the last effect's data: NaN
+ * left by an unsealed ZDL mutes a stock delay. chain_vec.asm arena_e calls this from
+ * the effect reload's entry (0xC00AF2E4, UI task: zero audio cost). The audio skips
+ * the slot while its arena is cleared, as some callers don't mute it first. */
+#define ARENA(s) (0xC022D000u + 0xAC440u * (s))
+#define FX_FN ((void (*volatile *)(void *))0xC00EE930)     /* audio function of each slot (engine.c FX_TABLE) */
+static void fx_skip(void *ctx) { }
+static unsigned last_fx[6];                                 /* effect id last loaded per slot (idea: PR 91, KohutYan) */
+#pragma CODE_SECTION(arena_clear, ".mtext")
+#pragma FUNCTION_OPTIONS(arena_clear, "--opt_for_space=3")
+void arena_clear(int slot, unsigned fx)
+{
+    void (*fn)(void *);
+    double *p, *e;
+    if ((unsigned)slot >= 6 || last_fx[slot] == fx)
+        return;                                         /* same effect reloaded: keep its tail, skip the 705 KB clear */
+    last_fx[slot] = fx;
+    p = (double *)ARENA(slot);
+    if (*(volatile unsigned *)(0xC00EE430 + 12 * slot) - (unsigned)p >= 0xAC440u)
+        return;                                         /* ctx[3] desc[0] is not in this slot's arena: leave it */
+    fn = FX_FN[slot];
+    FX_FN[slot] = fx_skip;
+    for (e = p + 0xAC440u / 8; p < e; p++) *p = 0;      /* inline: a MEMSET call doesn't fit the mid area */
+    FX_FN[slot] = fn;
+}
+
 /* Every 16 ms (mixer.S poll, the switch task): the IDLE KALEIDO timer, the knob 2
  * long press as a key event, and a display redraw (Event flag 0x40) when LIMIT changes. */
 void chain_poll(void)
