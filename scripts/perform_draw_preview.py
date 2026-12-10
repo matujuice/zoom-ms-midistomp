@@ -478,7 +478,7 @@ def run(outdir):
     (work / "host_data.h").write_text(gen_c(sts), newline="\n")
     (work / "host.c").write_text(HOST_C, newline="\n")
     exe = work / "perform_host.exe"
-    cmd = cc_ + ["-std=gnu99", "-Wall", "-O1", "-DPERF_HOST", f"-I{work}", f"-I{PERF}", str(work / "host.c"), str(PERF / "perform_draw.c"),
+    cmd = cc_ + ["-std=gnu99", "-Wall", "-O1", "-fcommon", "-DPERF_HOST", f"-I{work}", f"-I{PERF}", str(work / "host.c"), str(PERF / "perform_draw.c"),
                  str(PERF / "perform_keys.c"), "-lm", "-o", str(exe)]
     subprocess.run(cmd, check=True)
     subprocess.run([str(exe), str(outdir)], check=True)

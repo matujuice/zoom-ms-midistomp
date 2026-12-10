@@ -39,6 +39,7 @@
 #define TYPE_NEXT FN(0xC00CA670, int, (int id, int dir))
 #define TYPE_SET FN(0xC00ABACC, int, (int slot, int id))
 #define S33_KEYS FN(0xC00A7A6C, int, (long long ev)) /* screens 32/33, the event pair in A5:A4 */
+#define MEMSET FN(0xC00DBAE0, void, (void *p, int val, unsigned n))   /* OS memset (8 B per cycle) */
 #define BLIT FN(0xC009F9B0, void, (int frame, int x, int y, int w, int h, const unsigned char *src))
 
 /* mixer.S vectors */

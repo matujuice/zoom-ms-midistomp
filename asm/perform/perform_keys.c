@@ -16,6 +16,7 @@
 #define CLICK_MIN_MS 30         /* a shorter click is bounce or a bump: ignored */
 #define TURN_GUARD_MS 150       /* a click this soon after the knob turned is ignored */
 #define HOLD_MS 400             /* held still this long: a hold */
+#define UP_HOLD_MS 600          /* cursor up held this long leaves (a brush while reaching for the other cursors does not) */
 #define FTSW_HOLD_MS 500        /* the footswitch: as HOLD FOR MOMENTARY (asm/tempo_hold/hold.inc HOLD_MS) */
 #define DETENT 1                /* encoder counts per detent (probe) */
 #define WOBBLE 1                /* detents ignored while a knob is held; one more cancels the press and counts as a turn */
@@ -41,7 +42,7 @@ extern unsigned *pd_move(void);
 
 static int seen = -1, polls;
 static int st[NCTL];            /* 0 up, 1 down, 2 holding, 3 ignored until released, 4 MOMENTARY held */
-static int td[NCTL], moved[NCTL], tt[3];
+static int td[NCTL], moved[NCTL], tt[3], up_t = -1;   /* up_t: when cursor up went down on the play screen, -1: not down */
 
 static int clamp(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
 
@@ -196,7 +197,11 @@ void perf_key(int ev, int steps)
     int c;
     sync();
     if ((ev | 1) == 33) V_PDOWN = ZMT_FTSW = !(ev & 1);   /* footswitch down: RISER's word 6, the poll keeps it on this screen */
-    if ((ev | 1) == 69) { if (ev == 69 && perf_on == 1) quit(); return; }   /* Cursor up leaves the play screen only, on release: the press would reach the effect screen */
+    if ((ev | 1) == 69) {                        /* Cursor up held UP_HOLD_MS leaves the play screen, on release: the press would reach the effect screen */
+        if (ev == 68) up_t = perf_on == 1 ? pu_t : -1;
+        else if (perf_on == 1 && up_t >= 0 && pu_t - up_t >= UP_HOLD_MS) { up_t = -1; quit(); }
+        return;
+    }
     if (perf_on != 1 && pu_scr != SC_MOVE) {      /* lists: knob 1 press opens, as stock; knob 3 press does nothing. The move screen keeps native knob 3 press (67) for its own 2nd page */
         if (ev == 67 || ev == 35) return;
         if (ev == 34) ev = 67;

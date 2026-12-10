@@ -32,6 +32,7 @@ static unsigned dg_cyc[7];      /* [0] perf_block, [1 + s] slot s (diag_end clea
 #define F ((float *)0x11F03738)         /* ctx[5], the chain signal */
 #define S ((float *)0x11F03B80)         /* split copy (free L1D, M0) */
 #define A ((float *)0x11F03BC0)         /* bus A result */
+#define ACC ((float *)0x11F03778)       /* ctx[6]: direct-to-output (LineSel), stock adds it after the chain */
 #define FX_TABLE ((void (*const *)(void *))0xC00EE930)  /* audio function of each slot */
 #define STATE0 0x11F03000u              /* slot state blocks, 212 B each */
 #define SLOT_VAR (*(volatile int *)(0xC00EF748 + 576))  /* B14+576: slot being run */
@@ -181,21 +182,33 @@ void engine_run(void)
             A[i] = F[i];
         feed(S, G[G_B], mode == 2, 8);
         run(BUS_B, 3);
-        if (out == 2)                           /* Split: A -> L, B -> R */
+        if (out == 2)                           /* Split: A -> L, B -> R, never combined */
             for (i = 0; i < 8; i++) {
                 float b = F[i] + F[i + 8];
                 F[i] = G[G_CA] * (A[i] + A[i + 8]) * 0.5f;
                 F[i + 8] = G[G_CB] * b * 0.5f;
             }
         else {
-            for (i = 0; i < 16; i++)
-                F[i] = G[G_CA] * A[i] + G[G_CB] * F[i];
+            /* A NaN bus (a stock effect reading a slot's stale ctx[3], pack
+             * #41 / #90) is silenced on its own before the sum: 0 x NaN is
+             * NaN, so it would kill the other bus too, and POST effects
+             * would latch it before limit() runs. */
+            for (i = 0; i < 16; i++) {
+                float a = A[i], b = F[i];
+                if (!(a * 0.0f == 0.0f)) a = 0.0f;  /* NaN or Inf */
+                if (!(b * 0.0f == 0.0f)) b = 0.0f;
+                F[i] = G[G_CA] * a + G[G_CB] * b;
+            }
             if (out == 1)
                 mono(F);
         }
         run(POST, 3);
     }
 
+    for (i = 0; i < 16; i++) {          /* Acc through Master, the limiter and MASTER too, not after them */
+        F[i] += ACC[i];
+        ACC[i] = 0.0f;
+    }
     sm(&MASTER_G, pct(S_MASTER));
     sm(&G[G_MR], pct(par && out == 2 ? S_MR : S_MASTER));
     gain2(F, MASTER_G, G[G_MR]);

@@ -289,13 +289,15 @@ int chain_key(int ev, int steps)
         save(&c);
         return 1;
     }
-    sure = c.delp;                           /* DELETE? waits for one knob 2 press; anything else cancels */
+    sure = c.delp;                           /* DELETE?: knob 1 press deletes; anything else cancels */
     c.delp = 0;
-    if (ev == 65) {
-        if (sure) delete(&c);
+    if (sure && ev == 34) {
+        delete(&c);
+    } else if (ev == 65) {
+        if (sure) r = 1;                     /* knob 2 (EXIT) cancels */
         else if (!c.sel) { save(&c); SET_SCREEN(0, 1); return 1; }   /* EXIT, as stock */
         else r = 0;
-    } else if (sure && (ev == 34 || ev == 67 || (ev >= 160 && ev <= 162))) {
+    } else if (sure && (ev == 67 || (ev >= 160 && ev <= 162))) {
         r = 1;                               /* a knob only cancels */
     } else if (ev == 34) {
         if (c.cur != IT_IN && c.cur != IT_OUT) c.sel = !c.sel;
@@ -370,6 +372,33 @@ void blit_fb(unsigned char fb[64][16])
         for (x = 0; x < 128; x++)
             if (fb[y][x >> 3] & 0x80 >> (x & 7)) pg[(y >> 3) * 128 + x] |= 1 << (y & 7);
     BLIT(0, 0, 0, 128, 64, pg);
+}
+
+/* #90: the OS zeroes the six effect arenas (0xAC440 B from 0xC022D000, one per slot)
+ * only at boot (0xC00DA28C), so a reloaded slot keeps the last effect's data: NaN
+ * left by an unsealed ZDL mutes a stock delay. chain_vec.asm arena_e calls this from
+ * the effect reload's entry (0xC00AF2E4, UI task: zero audio cost). The audio skips
+ * the slot while its arena is cleared, as some callers don't mute it first. */
+#define ARENA(s) (0xC022D000u + 0xAC440u * (s))
+#define FX_FN ((void (*volatile *)(void *))0xC00EE930)     /* audio function of each slot (engine.c FX_TABLE) */
+static void fx_skip(void *ctx) { }
+static unsigned last_fx[6];                                 /* effect id last loaded per slot (idea: PR 91, KohutYan) */
+#pragma CODE_SECTION(arena_clear, ".mtext")
+#pragma FUNCTION_OPTIONS(arena_clear, "--opt_for_space=3")
+void arena_clear(int slot, unsigned fx)
+{
+    void (*fn)(void *);
+    double *p, *e;
+    if ((unsigned)slot >= 6 || last_fx[slot] == fx)
+        return;                                         /* same effect reloaded: keep its tail, skip the 705 KB clear */
+    last_fx[slot] = fx;
+    p = (double *)ARENA(slot);
+    if (*(volatile unsigned *)(0xC00EE430 + 12 * slot) - (unsigned)p >= 0xAC440u)
+        return;                                         /* ctx[3] desc[0] is not in this slot's arena: leave it */
+    fn = FX_FN[slot];
+    FX_FN[slot] = fx_skip;
+    for (e = p + 0xAC440u / 8; p < e; p++) *p = 0;      /* inline: a MEMSET call doesn't fit the mid area */
+    FX_FN[slot] = fn;
 }
 
 /* Every 16 ms (mixer.S poll, the switch task): the IDLE KALEIDO timer, the knob 2
