@@ -480,7 +480,7 @@ static void row(int i, char *l, char *v)
         break;
     case SC_MENU:
         scat(l, i ? "SETUP" : "ENTER");
-        if (!i) scat(v, "(  TO EXIT)");             /* list() draws the up arrow in the gap */
+        if (!i) scat(v, "HOLD   TO EXIT");          /* list() draws the up arrow in the gap */
         break;
     case SC_LOOP:                                /* LOOPER ON / OFF, then the 6 events when ON */
         if (!i) { scat(l, "LOOPER"); scat(v, perf_patch.loop_on ? "ON" : "OFF"); break; }
@@ -530,7 +530,7 @@ static void list(const char *name, int n, int cur, int turn3)   /* stock list: t
         row(top + i, l, v);
         os6(l, 1, 12 + 9 * i);
         os6(v, (bar ? 121 : 127) - 6 * slen(v), 12 + 9 * i);
-        if (pu_scr == SC_MENU && top + i == 0) blit(127 - 6 * 10, 14 + 9 * i, 5, 3, UP, 1);   /* the softkey up arrow */
+        if (pu_scr == SC_MENU && top + i == 0) blit(127 - 6 * 9, 14 + 9 * i, 5, 3, UP, 1);   /* the softkey up arrow */
     }
     invert(0, 11 + 9 * (cur - top), bar ? 121 : 127, 19 + 9 * (cur - top));
     if (bar) {                                   /* 0xC009EB90: the scroll bar */

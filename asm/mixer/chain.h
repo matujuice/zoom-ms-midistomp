@@ -69,7 +69,7 @@ static inline int mix_silent(void)
 #define UI_CUR 0                /* cursor item */
 #define UI_SEL 1                /* 1: the item is selected (CHO look) */
 #define UI_BUSROW 2             /* BUS_A or BUS_B: the bus row browsing walks */
-#define UI_DELP 3               /* 1: DELETE? waits for a knob 2 press */
+#define UI_DELP 3               /* 1: DELETE? waits for a knob 1 press */
 #define UI_ADDBUS 4             /* 0xFF, or the bus mv_add gives the next added effect */
 #define UI_FROMCHAIN 5          /* 1: node pages opened from here, EXIT returns; 2: an add */
 #define UI_PFIRST 6             /* node page range (PG_*) knob 3 press walks */

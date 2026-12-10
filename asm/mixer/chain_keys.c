@@ -289,13 +289,15 @@ int chain_key(int ev, int steps)
         save(&c);
         return 1;
     }
-    sure = c.delp;                           /* DELETE? waits for one knob 2 press; anything else cancels */
+    sure = c.delp;                           /* DELETE?: knob 1 press deletes; anything else cancels */
     c.delp = 0;
-    if (ev == 65) {
-        if (sure) delete(&c);
+    if (sure && ev == 34) {
+        delete(&c);
+    } else if (ev == 65) {
+        if (sure) r = 1;                     /* knob 2 (EXIT) cancels */
         else if (!c.sel) { save(&c); SET_SCREEN(0, 1); return 1; }   /* EXIT, as stock */
         else r = 0;
-    } else if (sure && (ev == 34 || ev == 67 || (ev >= 160 && ev <= 162))) {
+    } else if (sure && (ev == 67 || (ev >= 160 && ev <= 162))) {
         r = 1;                               /* a knob only cancels */
     } else if (ev == 34) {
         if (c.cur != IT_IN && c.cur != IT_OUT) c.sel = !c.sel;
