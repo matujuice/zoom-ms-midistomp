@@ -256,7 +256,7 @@ effects off. The icon in `[ROUTE]` and `[MIX]` shows the current mode.
 | Knob 1 turn | move the cursor along the chain | move the item; past `[ROUTE]` or `[MIX]` it changes zone |
 | Knob 1 press | **SELECT** | **DROP** |
 | Knob 2 press | **EXIT** | nothing |
-| Knob 2 hold (0.6 s) | | effects only: **DELETE?**, then press knob 2 again to delete; anything else cancels |
+| Knob 2 hold (0.6 s) | | effects only: knob 1 (**DELETE**) deletes, knob 2 (**CANCEL**) or anything else cancels |
 | Knob 3 turn | on a bus effect, jump to the other bus row | bus effect: move it to the other bus; `[ROUTE]`: Mode; `[MIX]`: Output Mode |
 | Knob 3 press | **OPEN** the item's knob pages | **OPEN** (also drops the item) |
 | Cursor ◄ / ► hold | add an effect on that side, in the same zone | |
@@ -350,7 +350,8 @@ control never has two. Each gesture moves its target and can schedule a follow m
 <img src="img/perform-menu.png" alt="PERFORM MODE list: ENTER, SETUP" width="300">
 
 - MENU > **PERFORM MODE** > **ENTER** goes in. **SETUP** sets the controls (below).
-- **Cursor ▲ always leaves.** It is the one key that can't be assigned.
+- **Hold cursor ▲ (0.6 s) to leave.** A short press does nothing, so brushing it while reaching for ◄ or ► never
+  drops you out. It is the one key that can't be assigned.
 - Inside, HOLD FOR and the button combos are off: every control belongs to Perform mode.
 - Leaving keeps everything: moved values stay where they are, and waiting moves still happen.
 
@@ -375,7 +376,7 @@ control never has two. Each gesture moves its target and can schedule a follow m
 | Knobs 1-3 | turn, press, hold |
 | Cursor ◄ ▼ ► | press, hold |
 | Footswitch | press, hold |
-| Cursor ▲ | always leaves (not assignable) |
+| Cursor ▲ | hold 0.6 s to leave (not assignable) |
 
 | Gesture | Moves |
 |---|---|
@@ -604,7 +605,8 @@ SETTINGS > **MIDI** (the last row):
 Settings are kept after power-off. Clock, Start and Stop have no channel, so MIDI CHANNEL never filters them.
 
 **Program Change** loads a patch: with START NO. 1, PC 1 = patch 1 … PC 50 = patch 50. With START NO. 0, PC 0 =
-patch 1. Resending the current patch's number always reloads it exactly as saved, dropping any unsaved knob tweaks.
+patch 1 … PC 49 = patch 50. Controllers and DAWs that count from 0 (they send PC 0 for their first preset) need START NO. 0,
+or every patch lands one too high. Resending the current patch's number always reloads it exactly as saved, dropping any unsaved knob tweaks.
 
 **Control Change** turns effects on and off and moves knobs and routing controls (chart below). The screen follows.
 

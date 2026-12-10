@@ -484,11 +484,11 @@ void chain_draw(const Chain *c, unsigned char fb[64][16])
     fx = sel && cur >= 0 && cur < 6;
     nm = sel && (cur == IT_ROUTE || cur == IT_MIX);
     ab = (fx || (!sel && par && onbus && c->nz[zn == BUS_A ? BUS_B : BUS_A] > 0)) && !del && onbus && par;
-    if (del) { lab[0] = ""; lab[1] = "DELETE?"; lab[2] = ""; }
+    if (del) { lab[0] = "DELETE"; lab[1] = "CANCEL"; lab[2] = ""; }
     else if (sel) {
         lab[0] = "DROP"; lab[1] = fx ? "DELETE" : "";
         lab[2] = nm ? (cur == IT_MIX ? OUTM[c->out % 3] : MODE[c->mode & 3]) : ab ? "A/B" : "";
     } else { lab[0] = cur == IT_IN || cur == IT_OUT ? "" : "SELECT"; lab[1] = "EXIT"; lab[2] = "OPEN"; }
-    hint[0] = "{}"; hint[1] = fx && !del ? "HOLD" : ""; hint[2] = nm ? "{}" : ab ? "^v" : "";
+    hint[0] = del ? "" : "{}"; hint[1] = fx && !del ? "HOLD" : ""; hint[2] = nm ? "{}" : ab ? "^v" : "";
     softkeys(&d, lab, hint);
 }
