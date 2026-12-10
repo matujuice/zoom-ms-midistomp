@@ -45,13 +45,13 @@ write:
   # (hand-encoded callp, displacement from the fetch packet 0xC00BB0E0)
   - model: ms70cdr-2.10
     addr: 0xC00BB0EC
-    expect: "13c83410"
+    expect_sha256: "2f1b0ee32f8c6dab825efb10c273f351860d1d034891e2dc1ba83519e7be2ebe"
     data: "13647410"
   # The play draw's cover call (callp 0xC00AA3D8) -> lbox_cover (0xC00F5408): the bar needs the cover
   # drawn this frame (v2.0.1 bug 9). Hand-encoded callp, displacement from the fetch packet 0xC00BAA40
   - model: ms70cdr-2.10
     addr: 0xC00BAA40
-    expect: "1333df1f"
+    expect_sha256: "73f8a6a31c7545e4fdd0e605123330c2634eb3b4e75606d1a348b61322a350be"
     data: "13397510"
 section:
   # Hooks, in DDR RAM test region 1 after scroll.S

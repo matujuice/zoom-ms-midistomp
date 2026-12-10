@@ -16,5 +16,5 @@ write:
   # mvk/mvkh .S2 0xC00E4DB4,b0 -> 0xC00F2000 (keeps the mvkh parallel bit)
   - model: ms50g-3.10
     addr: 0xC00CD960
-    expect: "2ada26006b076000"
+    expect_sha256: "0b275d4dae35a45d6f1362ea0650d893e2b28ea9e46dc36711644995b3c07631"
     data: "2a001000eb076000"

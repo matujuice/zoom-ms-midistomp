@@ -396,7 +396,7 @@ Read 2026-10-28 from both repos (effects pack at `de39287`). Not checked on hard
    OS, AIS) and BIN/133 (logo + model byte block).
 3. Parse the AIS stream (`zoomms/ais.py`, stdlib only).
 4. For each patch YAML, in a fixed order: `replace` (same-length text), `write` (bytes at an
-   address, only if the stock bytes there equal `expect`), `section` (new AIS load section),
+   address, only if the stock bytes there match `expect_sha256`), `section` (new AIS load section),
    `bin133` (logo bytes, guarded by a sha256) (`zoomms/patcher.py:63-122`). Stamp fields
    (version, commit, date, label) fill 16-byte placeholders (`patcher.py:47-60`,
    `cli.py:74-87`; the commit comes from `git`, a browser would pass it in).
@@ -428,8 +428,8 @@ Patch sizes (bytes in sections): version 8, midi-cc 551, midi-clock 2 400, midi-
 
 Order rule for their selector: patches apply in the release order (version, boot-logo,
 midi-cc, midi-clock, midi-settings, tempo-hold, scroll, then looper, then mixer-m2). Some
-`write` entries accept a list of `expect` values because an earlier patch chained the same
-hook. A wrong order or a missing dependency fails loudly (`expect` mismatch); it never builds
+`write` entries accept a list, or the earlier patch's bytes as `expect` hex, because an earlier
+patch chained the same hook. A wrong order or a missing dependency fails loudly (mismatch); it never builds
 a broken image.
 
 v2.0 gaps: `midistomp_builder.py` still says V1.2 and its list has no looper or mixer-m2;
@@ -441,10 +441,9 @@ Firmware repo: releases ship `MIDISTOMP-builder.exe` and the patches; the user b
 updater (`.github/workflows/builder.yml:1`). `bin133` uses a sha256, not Zoom bytes. Two small
 items:
 
-- `write` entries carry the **stock bytes** they replace as `expect`: about 900 bytes of Zoom
-  OS instructions across the v2.0 set (release set 518, looper 68, mixer-m2 308). A browser
-  build that ships the YAMLs ships those. For zero Zoom bytes, `expect` can become a sha256
-  like `bin133` (small zoomms change).
+- Done: `write` entries check the stock bytes they replace by sha256 (`expect_sha256`), like
+  `bin133`; `expect` hex is left only where the bytes are another patch's `data`. The YAMLs
+  hold no Zoom OS bytes, so a browser build can ship them.
 - The tester zip ships a prebuilt updater (testers only, already in the plan).
 
 Effects pack: **every ZDL carries Zoom code.** Byte search of all 17 `dist/*.ZDL` and the 11

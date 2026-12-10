@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 
 from zoomms import patcher
+from tests.stock import with_stock
 
 ROOT = Path(__file__).resolve().parent.parent
 PATCH = patcher.load(ROOT / "patches/diag.yaml")
@@ -36,15 +37,15 @@ def test_hooks_call_the_diag_vectors():
         # only the displacement changes (the parallel bit of the key stub stays)
         mask = ~(0x1FFFFF << 7) & 0xFFFFFFFF
         assert int.from_bytes(bytes.fromhex(w["data"]), "little") & mask == \
-            int.from_bytes(bytes.fromhex(w["expect"]), "little") & mask
+            int.from_bytes(bytes.fromhex(with_stock(w)["expect"]), "little") & mask
 
 
 def test_probe_hooks_and_dsp_limit_unchanged():
     probe = {w["addr"]: w for w in PROBE["write"]}
     for addr in (0xC00C6998, 0xC00A93D0, 0xC00A8364):
-        assert _site(addr)["expect"] == probe[addr]["expect"]
+        assert with_stock(_site(addr))["expect"] == with_stock(probe[addr])["expect"]
     (dsp,) = patcher.load(ROOT / "patches/dsp-limit.yaml")["write"]                # shipped in v2.0, not in diag
-    assert (dsp["expect"], dsp["data"]) == (probe[0xC00BB52C]["expect"], probe[0xC00BB52C]["data"])
+    assert (with_stock(dsp)["expect"], dsp["data"]) == (with_stock(probe[0xC00BB52C])["expect"], probe[0xC00BB52C]["data"])
     assert all(w["addr"] != 0xC00BB52C for w in PATCH["write"])
 
 

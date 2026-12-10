@@ -17,39 +17,39 @@ write:
   # Audio block: the slot loop's first fetch packet -> engine (+ 4 zero words)
   - model: ms70cdr-2.10
     addr: 0x1181BE00
-    expect: "2a9874026a076002270446567f9000005aa300026e0c07b5132a0010200080e4"
+    expect_sha256: "30064ac1dbcdfa327048b826025005802b74b09e1045b4f0cfd59c19d1e64e84"
     data: "2a00b00fea07e00f62037c000080000000000000000000000000000000000000"
     source: asm/mixer/chain_jump.S
   # Patch record save wrapper (every patch save) -> rec_save (vector +40)
   - model: ms70cdr-2.10
     addr: 0xC00B84C0
-    expect: "f654bc0192a6f81f2606f7716e6cefa110005210d80f900528546105000080e1"
+    expect_sha256: "fa66565b4de63ee09c0b1173ff727d7995d684ed33459066be5e130691a0ce86"
     data: "2a143000ea076000620300000080000010005210d80f90052854610500000000"
     source: asm/mixer/rec_save_jump.S
   # Patch load into the live patch: callp unpack -> unpack_live (+8)
   - model: ms70cdr-2.10
     addr: 0xC00B8964
-    expect: "9326ff1f"
+    expect_sha256: "2e4622ab2a316701a770757e18fbf74db456a7f696a1ef00125d8b103c56506e"
     data: "13d57a10"
   # Editor store, the saved copy: callp unpack -> unpack_saved (+16)
   - model: ms70cdr-2.10
     addr: 0xC00AE2EC
-    expect: "93f61310"
+    expect_sha256: "58c3ee6c996c2054733464a1e807c50208df8be8a947fc4eb2edfa100826dc44"
     data: "13a68f10"
   # Patch dump to an editor: callp pack -> pack_dump (+24)
   - model: ms70cdr-2.10
     addr: 0xC00AE680
-    expect: "93be1310"
+    expect_sha256: "6a1999411683a469301e7f4c1b014a7780102c3fcf9ec2cceb254f5028960e9b"
     data: "13338f10"
   # callp IS_DIRTY -> dirty (+32)
   - model: ms70cdr-2.10
     addr: 0xC00A7E50
-    expect: "92de2010"
+    expect_sha256: "28623a722f9671dee4591d75513303416444d6bc00c7bd993157fcb8ae04891c"
     data: "123c9c10"
   # callp IS_DIRTY -> dirty (+32)
   - model: ms70cdr-2.10
     addr: 0xC00A7FD8
-    expect: "92ae2010"
+    expect_sha256: "d8f9de4800162702ec794a7bebf2a6c96606ec963a176d6ddd169b20987ada31"
     data: "120c9c10"
   # AUTO SAVE's check: tempo-hold already hooks its callp (0xC00ACBC4), so
   # retarget that hook's JUMP IS_DIRTY (hold2.S dirty_hook) -> dirty (+32)
@@ -60,32 +60,32 @@ write:
   # callp IS_DIRTY -> dirty (+32), UI refresh / AUTO SAVE
   - model: ms70cdr-2.10
     addr: 0xC00ACD88
-    expect: "92f61610"
+    expect_sha256: "5157bdf7efdc7e174739dd9e2e87e0d48a9dc9ecb596bf58b0646207201bb566"
     data: "12549210"
   # Effect Chain screen move: callp 0xC00B6BC4 (swap two rows) -> mv_swap (+96)
   - model: ms70cdr-2.10
     addr: 0xC00B76A4
-    expect: "93a4fe1f"
+    expect_sha256: "96b871a6c74975c8f1022f7d04e802c47c43a9ec6c52b8c96ab19137365f31d9"
     data: "13387d10"
   # Screen 33 ENTER (add an effect): callp 0xC00C22F4 -> mv_add (+104)
   - model: ms70cdr-2.10
     addr: 0xC00A7BE0
-    expect: "93e23410"
+    expect_sha256: "86fd2a946a3209159066f6e72385a40ea60a1772e31fd1dd9151e3e5808e581b"
     data: "13919c10"
   # Screen 2 YES (delete an effect): callp 0xC00C2030 -> mv_delete (+112)
   - model: ms70cdr-2.10
     addr: 0xC00A8294
-    expect: "12b63310"
+    expect_sha256: "56220f403aaafc4bd2ac16091d0ee7eb4a24b6f9e17c0ec446cc7a0f2d1923fe"
     data: "12be9b10"
   # Screen 15 (unused by stock) key table entry -> keys_e (+48)
   - model: ms70cdr-2.10
     addr: 0xC00EEFD8
-    expect: "10830ac0"
+    expect_sha256: "c2fd792e332fd9d7e5434e548e44e548b3102e2b77d808ed5dad4f7004a6c5b0"
     data: "30600fc0"
   # Screen 15 draw table entry -> draw_e (+56)
   - model: ms70cdr-2.10
     addr: 0xC00EEBEC
-    expect: "98930ac0"
+    expect_sha256: "6c28549f7f147f1f838be291a30919ed09d6bbcadddbccb13ff752acb388d001"
     data: "38600fc0"
   # midi_cc handler.S: CCs outside 14-73 go to cc (+64), which passes all but 85-101 on to step.S
   - model: ms70cdr-2.10
@@ -108,7 +108,7 @@ write:
   # Stock SETTINGS EXIT: back to the menu on SETTINGS, now entry 4 (mvk .L2 2,b4 -> 4)
   - model: ms70cdr-2.10
     addr: 0xC00A7924
-    expect: "5aa30802"
+    expect_sha256: "857ee5fe4ea49061dd169a6804c871549b3030a6aabd0772caa44cf6e201d339"
     data: "5aa31002"
   # Version screen EXIT: back to the menu on the version entry, now entry 5
   # (midi-settings' compact mvk .L2 4,b4 -> 5)
@@ -138,44 +138,44 @@ write:
   # M3b: screen 3 (Effect Chain) key table entry -> chain_vec.asm +0 (chain_key)
   - model: ms70cdr-2.10
     addr: 0xC00EEFA8
-    expect: "a0830ac0"
+    expect_sha256: "21e32c696de385bfce13a38ccef547f73a140b6315ae0a96e18f4941fde8bd41"
     data: "00800fc0"
   # M3b: screen 3 draw table entry -> chain_vec.asm +8 (chain_draw_h)
   - model: ms70cdr-2.10
     addr: 0xC00EEBBC
-    expect: "f0930ac0"
+    expect_sha256: "afbcc391ecd40ece2fa7879c895bbc16d82bb78261ec96e6563e658527f6348e"
     data: "08800fc0"
   # Perform: screen 11 (PERFORM MODE, free in 2.10) key table entry -> chain_vec.asm +128 (perf_key)
   - model: ms70cdr-2.10
     addr: 0xC00EEFC8
-    expect: "10830ac0"
+    expect_sha256: "c2fd792e332fd9d7e5434e548e44e548b3102e2b77d808ed5dad4f7004a6c5b0"
     data: "80800fc0"
   # Perform: screen 11 draw table entry -> chain_vec.asm +136 (perf_draw)
   - model: ms70cdr-2.10
     addr: 0xC00EEBDC
-    expect: "98930ac0"
+    expect_sha256: "6c28549f7f147f1f838be291a30919ed09d6bbcadddbccb13ff752acb388d001"
     data: "88800fc0"
   # M3b: screens 32/33 keys, callp 0xC00A7A6C -> s33_keys (+24): an add from the chain returns there
   - model: ms70cdr-2.10
     addr: 0xC00A832C
-    expect: "93e9fe1f"
+    expect_sha256: "8eebfe31f54071d7e391b3b147169b70f96585af6b91fb4728ed8e550efb5986"
     data: "139f9f10"
   # IDLE KALEIDO: UI task main loop, callp 0xC00D13B4 (key class of each event, before its
   # dispatch) -> idle_ev (+160): keys restart the idle count, EV_IDLE opens KALEIDO
   - model: ms70cdr-2.10
     addr: 0xC00ACE08
-    expect: "93b64810"
+    expect_sha256: "d7bd0d9c8e5a0a15340f15acdc108f1f61aea631fc0963ac598794893988131c"
     data: "13549610"
   # #90: effect reload entry, callp 0xC00E14C0 (register save, A3) -> arena_e (+168): clears
   # the slot's effect arena first (the OS zeroes them only at boot)
   - model: ms70cdr-2.10
     addr: 0xC00AF2E4
-    expect: "103c6410"
+    expect_sha256: "d32e616d6a91b25f68a524f4a05f39c0d718b9fca88c8df8e3ab61fdf99da25e"
     data: "10b99110"
   # M3c: Effect View knob pages, callp 0xC00BB92C after the page tabs -> ab_tag (+104): A / B tag
   - model: ms70cdr-2.10
     addr: 0xC00CB284
-    expect: "93d5e01f"
+    expect_sha256: "22696b89b834fca4de7df5be205b602c5172ed77b7a7357ab178b06fa36b7438"
     data: "13bd5910"
   # PEDAL INPUT: screen 1 (SETTINGS) key table entry -> chain_vec.asm +32 (settings_key)
   - model: ms70cdr-2.10
@@ -214,27 +214,27 @@ write:
   # 0xC0116000. The record size table entry 50
   - model: ms70cdr-2.10
     addr: 0xC00EA9A8
-    expect: "18000000"
+    expect_sha256: "17fa9c7f5e9039a2d46e73e17d8e094a796ee4c313199bad42db4ee1dc30d865"
     data: "dc2b0000"
   # The record store compaction reads each record into 0xC009D7D0, which 824
   # bytes would overrun: its own buffer R50_COPY 0xC0106DC0 (mvk / mvkh A10)
   - model: ms70cdr-2.10
     addr: 0xC00B48C0
-    expect: "28e86b05"
+    expect_sha256: "785eb44eea0c1c3aae382057e6bbbbc73c4acd2e6803d4d2f703427203fe9f50"
     data: "28e03605"
   - model: ms70cdr-2.10
     addr: 0xC00B48C8
-    expect: "e8046005"
+    expect_sha256: "d0afb66fde759d67fea63dbb4bfd0c54f24201b49b4274d1660377c5cba19b3c"
     data: "68086005"
   # Record 50 load (boot, global reload): callp REC_LOAD -> r50_load (C +112)
   - model: ms70cdr-2.10
     addr: 0xC00BA798
-    expect: "9265f41f"
+    expect_sha256: "740f48ae521598736e3eef1bac0d1f1c21cb537482aab573cbdb92605a33ef0e"
     data: "121e7b10"
   # Record 50 save (every global save): callp REC_SAVE -> r50_save (C +120)
   - model: ms70cdr-2.10
     addr: 0xC00BA3F8
-    expect: "93c2f41f"
+    expect_sha256: "83d72b0106a169ccd06754a21c05566c4ee81e1cde1ceb365819cae1f198aee0"
     data: "13937b10"
 section:
   # Engine, settings, hooks, MIXER screen; in the MOD DDR code area after the
