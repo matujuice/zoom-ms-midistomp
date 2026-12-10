@@ -6,7 +6,7 @@
         .global chain_key, chain_draw_h, chain_poll, s33_keys
         .global settings_key, settings_draw, settings_pack, settings_unpack
         .global engine_run, mix_get, mix_put, pages_key, pages_draw_h, ab_tag
-        .global perf_on, r50_load, r50_save, perf_poll16, perf_key, perf_draw, midi_key, midi_draw, idle_ev
+        .global perf_on, r50_load, r50_save, perf_poll16, perf_key, perf_draw, midi_key, midi_draw, idle_ev, arena_clear
         B       .S2     keys_e          ; +0  screen 3 key table entry
         NOP     5
         B       .S2     draw_e          ; +8  screen 3 draw table entry
@@ -48,6 +48,8 @@
         B       .S2     midi_draw_e     ; +152 screen 14 draw table entry
         NOP     5
         B       .S2     idle_ev         ; +160 callp at 0xC00ACE08 (UI task, each event: A4 = event, B3 = return)
+        NOP     5
+        B       .S2     arena_e         ; +168 callp at 0xC00AF2E4 (effect reload entry, A3 = return)
         NOP     5
 
 ; Switch-table entries: the event pair is in the dispatcher's frame (+8 event,
@@ -143,4 +145,18 @@ midi_draw_e:
         MVKL    .S2     0xC00A9404, B3
         MVKH    .S2     0xC00A9404, B3
         B       .S1     midi_draw
+        NOP     5
+arena_e:                                ; the stock first instruction was callp 0xC00E14C0 (register save, A3 = return):
+        STW     .D2T2   B3, *B15--[4]   ; clear the slot's arena first (#90), keeping A3, A4 = slot, B4 = effect, B3
+        STW     .D2T1   A3, *+B15(4)
+        STW     .D2T1   A4, *+B15(8)
+        STW     .D2T2   B4, *+B15(12)
+        CALLP   .S2     arena_clear, B3     ; arena_clear(A4 = slot, B4 = effect id)
+        LDW     .D2T2   *+B15(12), B4
+        LDW     .D2T1   *+B15(8), A4
+        LDW     .D2T1   *+B15(4), A3
+        LDW     .D2T2   *++B15[4], B3
+        MVKL    .S2     0xC00E14C0, B5
+        MVKH    .S2     0xC00E14C0, B5
+        B       .S2     B5
         NOP     5
