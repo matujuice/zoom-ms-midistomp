@@ -22,7 +22,7 @@ write:
   # Screen 9 (VERSION) draw stub: callp 0xC00A8428 -> ram_draw
   - model: ms70cdr-2.10
     addr: 0xC00A93D0
-    expect: "120dfe1f"
+    expect_sha256: "88ef6140f5f7e7c9dbb0df9f0e9eae14e85125fbe336d2a6b60f80e480b63f13"
     data: "120e9010"
 section:
   # In DDR right after the OS image (ends 0xC00F1364), below our other sections

@@ -2,6 +2,7 @@ import importlib.util
 from pathlib import Path
 
 from zoomms import patcher
+from tests.stock import with_stock
 
 ROOT = Path(__file__).resolve().parent.parent
 PATCH = patcher.load(ROOT / "patches/sysex-fx-slots.yaml")
@@ -14,7 +15,7 @@ spec.loader.exec_module(builder)
 def test_only_the_slot_limit_changes():
     (w,) = PATCH["write"]
     assert (w["model"], w["addr"]) == ("ms70cdr-2.10", 0xC00AEB94)
-    old, new = (int.from_bytes(bytes.fromhex(w[k]), "little") for k in ("expect", "data"))
+    old, new = (int.from_bytes(bytes.fromhex(with_stock(w)[k]), "little") for k in ("expect", "data"))
     assert old == 0x00104BDA                      # cmpltu .L2 2,b4,b0: slots 0-2 to fx_set_param
     field = 0x1F << 13                            # ucst5 src1
     assert old & ~field == new & ~field           # same opcode, registers and unit

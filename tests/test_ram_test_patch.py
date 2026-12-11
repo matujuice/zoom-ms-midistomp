@@ -3,6 +3,7 @@ from pathlib import Path
 import pytest
 
 from zoomms import asm, patcher
+from tests.stock import with_stock
 
 ROOT = Path(__file__).resolve().parent.parent
 PATCH = patcher.load(ROOT / "patches/ram-test.yaml")
@@ -26,9 +27,9 @@ def test_section_matches_source():
 def test_call_sites():
     w = {e["addr"]: e for e in PATCH["write"]}
     clock = next(e for e in CLOCK["write"] if e["addr"] == 0xC00C6998)
-    assert w[0xC00C6998]["expect"] == clock["data"]  # applied on top of midi-clock.yaml
+    assert with_stock(w[0xC00C6998])["expect"] == clock["data"]  # applied on top of midi-clock.yaml
     assert _disp_target(0xC00C6998, w[0xC00C6998]["data"]) == BASE  # ram_poll
-    assert _disp_target(0xC00A93D0, w[0xC00A93D0]["expect"]) == 0xC00A8428  # stock version draw
+    assert _disp_target(0xC00A93D0, with_stock(w[0xC00A93D0])["expect"]) == 0xC00A8428  # stock version draw
     assert _disp_target(0xC00A93D0, w[0xC00A93D0]["data"]) == BASE + 0xB0  # ram_draw
     sec = bytes.fromhex(PATCH["section"][0]["data"])
     assert sec[0xB0:0xB4] == bytes.fromhex("52e0ff07")  # addk -64, b15

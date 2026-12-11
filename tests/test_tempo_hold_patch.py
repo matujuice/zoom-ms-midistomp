@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 
 from zoomms import asm, patcher
+from tests.stock import with_stock
 
 ROOT = Path(__file__).resolve().parent.parent
 PATCH = patcher.load(ROOT / "patches/tempo-hold.yaml")
@@ -47,7 +48,7 @@ def test_patch_bytes_match_assembly_source():
 ])
 def test_call_sites_reach_their_vector(site, tramp, vector):
     entry = _at(site)
-    old, word = int.from_bytes(bytes.fromhex(entry["expect"]), "little"), _word(entry)
+    old, word = int.from_bytes(bytes.fromhex(with_stock(entry)["expect"]), "little"), _word(entry)
     assert word & 0xF000007F == old & 0xF000007F  # only the displacement changes
     disp = (word >> 7) & 0x1FFFFF
     disp = disp - (1 << 21) if disp & (1 << 20) else disp

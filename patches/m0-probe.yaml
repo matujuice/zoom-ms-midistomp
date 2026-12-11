@@ -26,19 +26,19 @@ write:
   # Audio block: far stub to the register save (callp at 0x1181BDE0) -> blk_start
   - model: ms70cdr-2.10
     addr: 0x1181BF60
-    expect: "2a608a0f6a07e00f"
+    expect_sha256: "fb5cb0af7b1a3c9cf3eaf1a19f807cab0f8259558eda5f8ee773b4c536d60894"
     data: "2a80980fea07e00f"
     source: asm/m0_probe/start_stub.S
   # Audio block: far stub to the register restore (callp at 0x1181BE5C) -> blk_end
   - model: ms70cdr-2.10
     addr: 0x1181BF40
-    expect: "2a508a0f6a07e00f"
+    expect_sha256: "8459a38b0a1c65f8850922f8fa2f91da60794fafb62d86f7041efec2dc9f3713"
     data: "2a84980fea07e00f"
     source: asm/m0_probe/end_stub.S
   # DSP Full check 0xC00BB4E0: the limit 225.0f -> 300.0f (mvkh .S2 0x4361 -> 0x4396, b4)
   - model: ms70cdr-2.10
     addr: 0xC00BB52C
-    expect: "eab02102"
+    expect_sha256: "1d7269d11c41c02030991cc5485fbc4f73ebff584b36d5bcb2c1b0aa80961cf5"
     data: "6acb2102"
     source: asm/m0_probe/dsp_limit.S
   # Task_SwitchNrmlSpdRead's 16 ms round: callp poll trampoline -> probe_poll
@@ -49,12 +49,12 @@ write:
   # Screen 9 (VERSION) draw stub: callp 0xC00A8428 -> probe_draw
   - model: ms70cdr-2.10
     addr: 0xC00A93D0
-    expect: "120dfe1f"
+    expect_sha256: "88ef6140f5f7e7c9dbb0df9f0e9eae14e85125fbe336d2a6b60f80e480b63f13"
     data: "12ac9310"
   # Screen 9 key stub: callp 0xC00A7628 || lddw (event) -> probe_keys, parallel bit kept
   - model: ms70cdr-2.10
     addr: 0xC00A8364
-    expect: "1359fe1f"
+    expect_sha256: "bbcb289b936a563a5ee3362ff0d85803c5d1d53dda5e0db3d07289df48b4bd27"
     data: "13b99510"
 section:
   # Vectors, code, tables and variables, in DDR RAM test region 1 after the

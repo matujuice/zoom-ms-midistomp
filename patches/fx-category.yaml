@@ -18,122 +18,122 @@ write:
   # Cursor move: mod 5 -> mod 6 (mvk.l2 6, b4; add.l1 a0, 6, a4)
   - model: ms70cdr-2.10
     addr: 0xC00A7A50
-    expect: "27a6"
+    expect_sha256: "6c75e54a99ddd5d6d776dc9e49166fa94d64f35c4593ea06859fbf21d530c140"
     data: "27c6"
   - model: ms70cdr-2.10
     addr: 0xC00A7A56
-    expect: "40a4"
+    expect_sha256: "72def0f248a6c90d96fcdbd1fe16b835671cc5f3ebbf740d0188c922450100b7"
     data: "40c4"
   # Keys 68 / 70 (stock -3 / +3) -> prev / next, column-wise
   - model: ms70cdr-2.10
     addr: 0xC00EF18C
-    expect: "ba7a0ac0"
+    expect_sha256: "64f1611d8df5836efdcf20f495e71ecd361f9edaf37b8d24a5ccc6c034404a32"
     data: "102b0fc0"
   - model: ms70cdr-2.10
     addr: 0xC00EF194
-    expect: "ca7a0ac0"
+    expect_sha256: "9ebf6f7ebea89b9ef4065433c78657a28c85d9234a6eeca3496fbbf55da479cd"
     data: "002b0fc0"
   # Draw: labels 1-4 (CHO DLY REV DYN/FLTR) -> the group names DYN/FLTR, OD/ DIST, AMP, MOD/SFX
   - model: ms70cdr-2.10
     addr: 0xC00A9078
-    expect: "a9f14802"
+    expect_sha256: "a69ec3ae0927e9b886272a730589620919e4d959176d125d415bf60be13f2c1b"
     data: "a94b1502"
   - model: ms70cdr-2.10
     addr: 0xC00A9084
-    expect: "69076002"
+    expect_sha256: "0e936ef4199679ed53d9367f5bda07f7f87eeaa875ef329292a31f20b1f2d951"
     data: "e9076002"
   - model: ms70cdr-2.10
     addr: 0xC00A908C
-    expect: "a9f34802"
+    expect_sha256: "da842eeb61680d8d2e77753889ac87fdc1212542e8ad7f0a9228c4dd53afffdf"
     data: "293c1502"
   - model: ms70cdr-2.10
     addr: 0xC00A9094
-    expect: "69076002"
+    expect_sha256: "0e936ef4199679ed53d9367f5bda07f7f87eeaa875ef329292a31f20b1f2d951"
     data: "e9076002"
   - model: ms70cdr-2.10
     addr: 0xC00A90A0
-    expect: "a9f54802"
+    expect_sha256: "5bf95604e85189753e1f6516a677815bbe968b499d3a6ae002941bad18810658"
     data: "a9401502"
   - model: ms70cdr-2.10
     addr: 0xC00A90A8
-    expect: "69076002"
+    expect_sha256: "0e936ef4199679ed53d9367f5bda07f7f87eeaa875ef329292a31f20b1f2d951"
     data: "e9076002"
   - model: ms70cdr-2.10
     addr: 0xC00A90B0
-    expect: "a8f74802"
+    expect_sha256: "9ba877f5ccef7ef7433c2464c2c13a63dbed35043ccc710276a977bc2eedbd49"
     data: "a8421502"
   - model: ms70cdr-2.10
     addr: 0xC00A90C0
-    expect: "68076002"
+    expect_sha256: "5f10086f840a842425317e9d02eb71850e143abf78964d44f1af1a77b47bbdcb"
     data: "e8076002"
   # Draw: label 4 (MOD/SFX) at x 3 (was 24), mvk.l2 3, b4
   - model: ms70cdr-2.10
     addr: 0xC00A90B6
-    expect: "131a"
+    expect_sha256: "9d6fec564902ef25339912ce2c1d66e7e00457f5808b6fccb47c5351d93ee143"
     data: "2766"
   # Draw: callp box (0xC00A0144) at spot 5 -> draw (DLY/REV label, EXIT box at spot 5)
   - model: ms70cdr-2.10
     addr: 0xC00A90D4
-    expect: "9210ee1f"
+    expect_sha256: "1d08a0be9c0fe3f63a12f261bfb5063e28fe608a8c956b3e1161122273aef1f5"
     data: "123c9310"
   # Draw: EXIT text at x 92 (was 71)
   - model: ms70cdr-2.10
     addr: 0xC00A90E0
-    expect: "aa230003"
+    expect_sha256: "7fe47d0d86b4dc44ef714c934ad6994305e19703889938e5c23efda754d93013"
     data: "2a2e0003"
   # Draw: EXIT icon at x 90 (was 69), mvk.s1 90, a6
   - model: ms70cdr-2.10
     addr: 0xC00A90FA
-    expect: "52a3"
+    expect_sha256: "ab40bac94428839c72f30b495c527965a6bf32df96dc3ce85c487cf84f94d92b"
     data: "525b"
   # Draw: EXIT arrow box x 113..120 (was 92..99)
   - model: ms70cdr-2.10
     addr: 0xC00A910E
-    expect: "7363"
+    expect_sha256: "e0b9a8799f32453a478c9122f8b83cee68e16db18f493ac81bc1d474594b5df4"
     data: "731b"
   - model: ms70cdr-2.10
     addr: 0xC00A9112
-    expect: "539a"
+    expect_sha256: "bf78baeb26458a17032d60eb890c7d7352bd561f5c17beb13c578a926c3db864"
     data: "7332"
   # Draw: cursor box x / y tables (5 spots, other data follows) -> xs / ys (6 spots)
   - model: ms70cdr-2.10
     addr: 0xC00A912C
-    expect: "2a346503"
+    expect_sha256: "c6a017cafdf5896097a0e775cb4cbe718d9a1be7200bf4ae3be5de2e61e34614"
     data: "2a0c1503"
   - model: ms70cdr-2.10
     addr: 0xC00A9130
-    expect: "6a076003"
+    expect_sha256: "ca5aa499ec386e769e98d146e03ab5a88a07f29c3386350575d1497fd80022a6"
     data: "ea076003"
   - model: ms70cdr-2.10
     addr: 0xC00A9134
-    expect: "2a40e502"
+    expect_sha256: "0e33819da36e236fc35e70585346c07d665e5e70d4484b1178d1f60f270219b8"
     data: "2a189502"
   - model: ms70cdr-2.10
     addr: 0xC00A9138
-    expect: "6a07e002"
+    expect_sha256: "4c4a48a41ccf8cd93b238855063c9551a7eebf5932ae26ec1de4c7c8d52228f0"
     data: "ea07e002"
   # ENTER: [B0] bnop 0xC00A7BE6 (cursor 4 = EXIT) -> b enter (cursor 5 = EXIT, an empty category gives effect 0); the next packets (B1 = screen, B0 = 33) run in its delay slots
   - model: ms70cdr-2.10
     addr: 0xC00A7B00
-    expect: "20a17320"
+    expect_sha256: "ba04327676bb4b2bb58387a2969968c8154c64f2dd47056c1954bfaf16bb9f31"
     data: "10089600"
   # ENTER, change effect (screen 32): the gid table 0xC00ECAC8 -> tbl
   - model: ms70cdr-2.10
     addr: 0xC00A7B20
-    expect: "2a64e502"
+    expect_sha256: "d3bfb447ca454ca1f0f6f942ddafd1c0730a93192a410461a24963197c384d63"
     data: "2a009502"
   - model: ms70cdr-2.10
     addr: 0xC00A7B24
-    expect: "6a07e002"
+    expect_sha256: "4c4a48a41ccf8cd93b238855063c9551a7eebf5932ae26ec1de4c7c8d52228f0"
     data: "ea07e002"
   # ENTER, add effect unit (screen 33): the same table -> tbl
   - model: ms70cdr-2.10
     addr: 0xC00A7BD4
-    expect: "2a64e502"
+    expect_sha256: "d3bfb447ca454ca1f0f6f942ddafd1c0730a93192a410461a24963197c384d63"
     data: "2a009502"
   - model: ms70cdr-2.10
     addr: 0xC00A7BD8
-    expect: "6a07e002"
+    expect_sha256: "4c4a48a41ccf8cd93b238855063c9551a7eebf5932ae26ec1de4c7c8d52228f0"
     data: "ea07e002"
 section:
   # tbl, xs, ys, nxt, prv, the 5 group names; draw (+160), next (+256), prev (+272), enter (+320)

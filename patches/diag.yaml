@@ -19,12 +19,12 @@ write:
   # Screen 9 (VERSION) draw stub: callp 0xC00A8428 -> diag_draw (vec +16)
   - model: ms70cdr-2.10
     addr: 0xC00A93D0
-    expect: "120dfe1f"
+    expect_sha256: "88ef6140f5f7e7c9dbb0df9f0e9eae14e85125fbe336d2a6b60f80e480b63f13"
     data: "12aa9310"
   # Screen 9 key stub: callp 0xC00A7628 || lddw (event) -> diag_keys (vec +24), parallel bit kept
   - model: ms70cdr-2.10
     addr: 0xC00A8364
-    expect: "1359fe1f"
+    expect_sha256: "bbcb289b936a563a5ee3362ff0d85803c5d1d53dda5e0db3d07289df48b4bd27"
     data: "13b79510"
   # Menu draw: midi-settings' callp 0xC00C1FC4 (the mixer menu draw) -> diag_menu (vec +32)
   - model: ms70cdr-2.10
@@ -39,7 +39,7 @@ write:
   # Task_MIDI wakes up (after its pend): ldw *+b14(220),b0 -> callp diag_mw (vec +144)
   - model: ms70cdr-2.10
     addr: 0xC00AECCC
-    expect: "6e370000"
+    expect_sha256: "3cc799ff7c963debe83663f44b5e17c240ad12902e0f52dc59b709d9493808df"
     data: "129a8810"
   # End of its byte loop: midi-clock.yaml's callp clock_trampoline -> diag_me (vec +152),
   # which calls the trampoline itself

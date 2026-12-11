@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 
 from zoomms import asm, patcher
+from tests.stock import with_stock
 
 ROOT = Path(__file__).resolve().parent.parent
 PATCH = patcher.load(ROOT / "patches/looper.yaml")
@@ -29,10 +30,10 @@ def far_target(data):
 
 def test_trampolines_go_to_the_hook_vectors():
     poll, toggle, hold, cc, draw, cover = PATCH["write"]
-    assert far_target(poll["expect"]) == 0x1181E800  # poll.S
-    assert far_target(toggle["expect"]) == 0x1181FA98  # hold.S toggle_hook
-    assert far_target(hold["expect"]) == 0x1181FF20  # hold2.S hold_hook
-    assert far_target(cc["expect"]) == 0xC00F2800  # midi_cc handler.S (DDR)
+    assert far_target(with_stock(poll)["expect"]) == 0x1181E800  # poll.S
+    assert far_target(with_stock(toggle)["expect"]) == 0x1181FA98  # hold.S toggle_hook
+    assert far_target(with_stock(hold)["expect"]) == 0x1181FF20  # hold2.S hold_hook
+    assert far_target(with_stock(cc)["expect"]) == 0xC00F2800  # midi_cc handler.S (DDR)
     for i, site in enumerate((poll, toggle, hold, cc)):
         assert far_target(site["data"]) == HOOKS["addr"] + 8 * i
 
@@ -46,18 +47,18 @@ def callp_target(addr, data):
 def test_draw_callsite_goes_to_the_status_bar():
     draw = PATCH["write"][4]
     assert draw["addr"] == 0xC00BB0EC
-    assert callp_target(draw["addr"], draw["expect"]) == 0xC00D5720
+    assert callp_target(draw["addr"], with_stock(draw)["expect"]) == 0xC00D5720
     assert callp_target(draw["addr"], draw["data"]) == LBOX["addr"] == 0xC00F5400
-    old, new = (int.from_bytes(bytes.fromhex(draw[k]), "little") for k in ("expect", "data"))
+    old, new = (int.from_bytes(bytes.fromhex(with_stock(draw)[k]), "little") for k in ("expect", "data"))
     assert old & ~(0x1FFFFF << 7) == new & ~(0x1FFFFF << 7)  # still callp .S2 b3, parallel bit kept
 
 
 def test_cover_callsite_goes_to_lbox_cover():
     cover = PATCH["write"][5]
     assert cover["addr"] == 0xC00BAA40
-    assert callp_target(cover["addr"], cover["expect"]) == 0xC00AA3D8
+    assert callp_target(cover["addr"], with_stock(cover)["expect"]) == 0xC00AA3D8
     assert callp_target(cover["addr"], cover["data"]) == LBOX["addr"] + 8
-    old, new = (int.from_bytes(bytes.fromhex(cover[k]), "little") for k in ("expect", "data"))
+    old, new = (int.from_bytes(bytes.fromhex(with_stock(cover)[k]), "little") for k in ("expect", "data"))
     assert old & ~(0x1FFFFF << 7) == new & ~(0x1FFFFF << 7)
 
 

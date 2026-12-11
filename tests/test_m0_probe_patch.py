@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from zoomms import asm, patcher
+from tests.stock import with_stock
 
 ROOT = Path(__file__).resolve().parent.parent
 PATCH = patcher.load(ROOT / "patches/m0-probe.yaml")
@@ -50,9 +51,9 @@ def test_bytes_match_assembly_sources():
 
 def test_audio_hooks():
     # the block's register save / restore stubs keep their b b31, now to the vectors
-    assert far_target(WRITES[0x1181BF60]["expect"]) == 0xC00E14C0
+    assert far_target(with_stock(WRITES[0x1181BF60])["expect"]) == 0xC00E14C0
     assert far_target(WRITES[0x1181BF60]["data"]) == BASE + 0      # blk_start
-    assert far_target(WRITES[0x1181BF40]["expect"]) == 0xC00E14A0
+    assert far_target(with_stock(WRITES[0x1181BF40])["expect"]) == 0xC00E14A0
     assert far_target(WRITES[0x1181BF40]["data"]) == BASE + 8      # blk_end
     jump = WRITES[0x1181BE00]
     assert far_target(jump["data"]) == BASE + 16                   # chain
@@ -63,19 +64,19 @@ def test_audio_hooks():
 
 def test_ui_call_sites():
     clock = next(e for e in CLOCK["write"] if e["addr"] == 0xC00C6998)
-    assert WRITES[0xC00C6998]["expect"] == clock["data"]           # on top of midi-clock.yaml
+    assert with_stock(WRITES[0xC00C6998])["expect"] == clock["data"]           # on top of midi-clock.yaml
     assert callp_target(0xC00C6998, WRITES[0xC00C6998]["data"]) == BASE + 24   # probe_poll
-    assert callp_target(0xC00A93D0, WRITES[0xC00A93D0]["expect"]) == 0xC00A8428  # stock version draw
+    assert callp_target(0xC00A93D0, with_stock(WRITES[0xC00A93D0])["expect"]) == 0xC00A8428  # stock version draw
     assert callp_target(0xC00A93D0, WRITES[0xC00A93D0]["data"]) == BASE + 32   # probe_draw
-    assert callp_target(0xC00A8364, WRITES[0xC00A8364]["expect"]) == 0xC00A7628  # stock version keys
+    assert callp_target(0xC00A8364, with_stock(WRITES[0xC00A8364])["expect"]) == 0xC00A7628  # stock version keys
     assert callp_target(0xC00A8364, WRITES[0xC00A8364]["data"]) == BASE + 40   # probe_keys
     for addr in (0xC00C6998, 0xC00A93D0, 0xC00A8364):
-        old, new = (_word(bytes.fromhex(WRITES[addr][k])) for k in ("expect", "data"))
+        old, new = (_word(bytes.fromhex(with_stock(WRITES[addr])[k])) for k in ("expect", "data"))
         assert old & ~(0x1FFFFF << 7) == new & ~(0x1FFFFF << 7)     # still callp .S2 b3, parallel bit kept
 
 
 def test_dsp_limit_225_to_300():
-    old, new = (_word(bytes.fromhex(WRITES[0xC00BB52C][k])) for k in ("expect", "data"))
+    old, new = (_word(bytes.fromhex(with_stock(WRITES[0xC00BB52C])[k])) for k in ("expect", "data"))
     field = 0xFFFF << 7                                             # mvkh cst16
     assert old & ~field == new & ~field                             # same mvkh .S2, b4
     high_half = lambda w: struct.unpack("<f", ((w >> 7 & 0xFFFF) << 16).to_bytes(4, "little"))[0]

@@ -4,6 +4,7 @@ import pytest
 
 from zoomms import ais, asm, patcher
 from tests.test_ais import make_ais
+from tests.stock import with_stock
 
 ROOT = Path(__file__).resolve().parent.parent
 PATCH = patcher.load(ROOT / "patches/midi-cc.yaml")
@@ -22,7 +23,7 @@ def test_patch_bytes_match_assembly_source():
 def test_callsite_is_retargeted_to_trampoline():
     site, tramp = PATCH["write"]
     word = int.from_bytes(bytes.fromhex(site["data"]), "little")
-    old = int.from_bytes(bytes.fromhex(site["expect"]), "little")
+    old = int.from_bytes(bytes.fromhex(with_stock(site)["expect"]), "little")
     packet = site["addr"] & ~31  # callp is relative to its fetch packet
 
     def target(w):

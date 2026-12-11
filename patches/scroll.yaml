@@ -16,21 +16,21 @@ write:
   # Slide step 0xC00C4AE4: callp sleep (0xC00CEBC0) between frames -> frame_sleep
   - model: ms70cdr-2.10
     addr: 0xC00C4C18
-    expect: "13f81310"
+    expect_sha256: "8e274809b8aa07d3ea3676d1ab4e72aeb191860da085623855ec65e1ac5603a9"
     data: "13a05a10"
   # Key handler, right/left released at the end: callp bump (0xC00C4C4C) -> wrap
   - model: ms70cdr-2.10
     addr: 0xC00AC3B0
-    expect: "93153110"
+    expect_sha256: "00932d89f87fc07924530a5e7c2bf5358ae85fdd1c49a2ba313343859a37b108"
     data: "93af8b10"
   - model: ms70cdr-2.10
     addr: 0xC00AC400
-    expect: "93093110"
+    expect_sha256: "34ce17e6c9ec48f9d6a8a34e3fe27395ee1aaa2223e12d971b7d58d826cdfb05"
     data: "93a38b10"
   # Stock bump 0xC00C4C4C (only wrap calls it now): callp sleep(125) -> frame_sleep
   - model: ms70cdr-2.10
     addr: 0xC00C4C74
-    expect: "13ec1310"
+    expect_sha256: "58e8c0963cbc7823db7b7dff4002e58ce214608d12f46764390bccdab3dffc55"
     data: "13945a10"
 section:
   # frame_sleep, wrap and the frame time, in DDR RAM test region 1 after midi-cc's step.S

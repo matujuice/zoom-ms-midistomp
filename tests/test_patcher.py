@@ -36,6 +36,23 @@ def test_write_checks_expected_bytes():
     assert img.sections[0].data == b"abXXef"
 
 
+def test_write_checks_expected_hash():
+    import hashlib
+    img = img_with(b"abcdef")
+    p = {"name": "t", "write": [{"model": "m", "addr": 0x11800002, "data": "5858",
+                                 "expect_sha256": ["00" * 32, hashlib.sha256(b"cd").hexdigest()]}]}
+    patcher.apply(img, p, "m")
+    assert img.sections[0].data == b"abXXef"
+    with pytest.raises(patcher.PatchError, match="not the expected"):   # one wrong stock byte
+        patcher.apply(img_with(b"abcxef"), p, "m")
+    p["write"][0].update(expect="5858", data="5959")    # chained: our own hex, or the stock hash
+    patcher.apply(img, p, "m")
+    assert img.sections[0].data == b"abYYef"
+    del p["write"][0]["expect"], p["write"][0]["expect_sha256"]
+    with pytest.raises(patcher.PatchError, match="no expect"):
+        patcher.apply(img, p, "m")
+
+
 def test_build_round_trip_and_new_section():
     raw = make_ais()
     img = ais.parse(raw)
