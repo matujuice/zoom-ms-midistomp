@@ -159,7 +159,8 @@ Running the updaters under Wine, or in a virtual machine with USB passed through
 
 The builder also writes a second updater that runs the pedal's DSP at 360 MHz instead of the stock 300 MHz, for more
 headroom in a heavy chain. It's off by default and not for every pedal: flash it only on a pedal you've tested at
-that clock, or are willing to test yourself. So far it's been run on an MS-70CDR and an MS-60B with no issues.
+that clock, or are willing to test yourself. So far it's been run on an MS-70CDR, an MS-60B and an MS-50G with no issues
+(since v2.0.5: before, it could freeze on patch changes).
 Everything else about the two updaters is identical — same patches, same effects, same recovery steps. If a pedal
 doesn't boot at 360 MHz, enter update mode and run the stock-clock updater (or Zoom's original) instead.
 
