@@ -159,8 +159,9 @@ Nothing blocks. Risks, ranked:
 3. **Effects that read Dry (`ctx[4]`)** get the pedal input, not their bus input. A quick scan
    finds `*+a4(16)` loads in 16 of 137 stock ZDLs (gates, reverbs, LineSel, ...). The scan is
    noisy (A4 aliases), so check by ear in M1 **[I]**.
-4. **Acc (`ctx[6]`) bypasses MIX/Post.** That matches stock behaviour, but a LineSel or a
-   tail sent there is not crossfaded **[I]**.
+4. **Acc (`ctx[6]`) bypasses MIX/Post.** That matches stock behaviour. In Parallel/Split,
+   since #97, what a bus sends there joins that bus's result, so it follows the bus's level,
+   crossfade and mute; PRE's still goes straight out.
 5. **Patch room:** solved by M0b (repack the 122 B record, about 147 bits).
 
 ## Proposed hook points for M1
