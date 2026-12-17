@@ -98,7 +98,7 @@ def build_c(stub: bool = False, listing: list | None = None) -> bytes:
         Path(tmp, "l.cmd").write_text(
             f"SECTIONS {{ GROUP: load = 0x{C_ADDR:08X} {{ .vectors .text .const .neardata .rodata }}\n"
             f"  GROUP: load = 0x{LOW_ADDR:08X} {{ .switch .fardata\n"
-            f"    .lconst {{ pages.obj(.const) pedal_in.obj(.const) perform_engine.obj(.const) }} }}\n"
+            f"    .lconst {{ pages.obj(.const) pedal_in.obj(.const) perform_engine.obj(.const) }} .ltext }}\n"
             f"  GROUP: load = 0x{MID_ADDR:08X} {{ .mconst {{ chain_draw*.obj(.const) }} .mtext }}\n"
             f"  GROUP: load = 0x{FAR_ADDR:08X} {{ .far .bss }} }}\n")
         # no library: an RTS helper call (division, struct copy...) fails the link
@@ -112,7 +112,7 @@ def build_c(stub: bool = False, listing: list | None = None) -> bytes:
         dis = subprocess.run([str(CGT / "bin/dis6x"), "c.out"], cwd=tmp, check=True,
                              capture_output=True, text=True).stdout
     names = {n for _, n, _ in secs}
-    assert names <= {".vectors", ".text", ".const", ".switch", ".fardata", ".far", ".bss", ".neardata", ".rodata", ".lconst", ".mconst", ".mtext"}, names
+    assert names <= {".vectors", ".text", ".const", ".switch", ".fardata", ".far", ".bss", ".neardata", ".rodata", ".lconst", ".mconst", ".mtext", ".ltext"}, names
     assert not re.search(r"\bB14\b", dis), "the C must not use B14 (the OS's data pointer)"
     assert C_ADDR + len(img) <= C_END, hex(C_ADDR + len(img))
     assert all(FAR_ADDR <= a and a + len(b) <= C_ADDR for a, _, b in far), far

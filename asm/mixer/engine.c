@@ -32,6 +32,7 @@ static unsigned dg_cyc[7];      /* [0] perf_block, [1 + s] slot s (diag_end clea
 #define F ((float *)0x11F03738)         /* ctx[5], the chain signal */
 #define S ((float *)0x11F03B80)         /* split copy (free L1D, M0) */
 #define A ((float *)0x11F03BC0)         /* bus A result */
+#define T ((float *)0x11F03C00)         /* PRE's direct out, kept while the buses run (free L1D) */
 #define ACC ((float *)0x11F03778)       /* ctx[6]: direct-to-output (LineSel), stock adds it after the chain */
 #define FX_TABLE ((void (*const *)(void *))0xC00EE930)  /* audio function of each slot */
 #define STATE0 0x11F03000u              /* slot state blocks, 212 B each */
@@ -120,6 +121,18 @@ static void limit(void)
         F[i] *= g;
 }
 
+/* d = F + what the bus just sent to the direct out (ACC - T), then ACC = T
+ * again: PRE's direct out only. In .ltext (low DDR): the C area is full. */
+#pragma CODE_SECTION(bus_join, ".ltext")
+static void bus_join(float *d)
+{
+    int i;
+    for (i = 0; i < 16; i++) {
+        d[i] = F[i] + (ACC[i] - T[i]);
+        ACC[i] = T[i];
+    }
+}
+
 void engine_run(void)
 {
     int mode, par, out, i;
@@ -173,15 +186,19 @@ void engine_run(void)
         sm(&G[G_CA], xa * ma * pct(S_MA));
         sm(&G[G_CB], (LIVE[S_PHASE] ? -xb : xb) * mb * pct(S_MB));
 
+        /* A bus's direct out (a LineSel turned off) joins that bus's result, so it
+         * follows the bus's level, crossfade and mute (#97); PRE's stays direct. */
         run(PRE, 3);
-        for (i = 0; i < 16; i++)
+        for (i = 0; i < 16; i++) {
             S[i] = F[i];
+            T[i] = ACC[i];
+        }
         feed(S, G[G_A], mode == 2, 0);
         run(BUS_A, 3);
-        for (i = 0; i < 16; i++)
-            A[i] = F[i];
+        bus_join(A);
         feed(S, G[G_B], mode == 2, 8);
         run(BUS_B, 3);
+        bus_join(F);
         if (out == 2)                           /* Split: A -> L, B -> R, never combined */
             for (i = 0; i < 8; i++) {
                 float b = F[i] + F[i + 8];
