@@ -1,5 +1,5 @@
 name: cpu-360f
-description: CPU 300 -> 360 MHz, SDRAM 120 MHz on SYSCLK5 (run-time PLL switch, hardware-proven 51ba9bb); DSP Full limit 300 -> 340 (comes after dsp-limit)
+description: CPU 300 -> 360 MHz, SDRAM 120 MHz on SYSCLK5 (run-time PLL switch, hardware-proven 51ba9bb); DSP Full limit 300 -> 340 (comes after dsp-limit); SPI dividers for the faster SYSCLK2
 builds: [ms70cdr-2.10]
 # Zoom's bootloader skips MAIN's AIS PLL/SDRAM commands, so the clock is switched by code that
 # runs before the OS: MAIN's AIS jumps to it in L2 and it jumps on to c_int00
@@ -20,3 +20,14 @@ write:
     addr: 0xC00BB52C         # mvkh imm of the DSP Full limit float: 300.0 -> 340.0 (~1.2 x 0.95)
     expect: "6acb2102"
     data: "6ad52102"
+  # SPI0 runs on SYSCLK2 = CPU / 2, which the PLL switch speeds up too (180 MHz here). The OS sets
+  # SPIFMT with these two MVKs (PRESCALE in bits 8-15; SPI clock = SYSCLK2 / (PRESCALE + 1)).
+  # Found in DialUp CFW (github.com/Senty3kat/dialup5-cfw, dialup-oc408).
+  - model: ms70cdr-2.10
+    addr: 0xC00DB470         # LCD SPIFMT 0x9508 -> 0xB308: /150 -> /180 = 1.0 MHz (was 1.2)
+    expect_sha256: "86d5ef281bdf5d1f173a3c6570f4a5cbc7c44b662c68ed48d77a5004a8a9127b"
+    data: "2884d903"
+  - model: ms70cdr-2.10
+    addr: 0xC00DB484         # flash SPIFMT 0x0208 -> 0x0308: /3 -> /4 = 45 MHz (was 60, stock 50)
+    expect_sha256: "2bf0b2356b864eced6a7dff8cb7acd3921c6f471c83046bccee91bc97052319e"
+    data: "2a840100"
