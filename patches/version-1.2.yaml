@@ -16,5 +16,5 @@ write:
   # mvk/mvkh .S2 0xC00E4914,b0 -> 0xC00F2000 (keeps the mvkh parallel bit)
   - model: ms70cdr-2.10
     addr: 0xC00CD7C0
-    expect: "2a8a24006b076000"
+    expect_sha256: "244d62b9ddfe767c5b3234af967ea888e3a829a55e279aa10cbde24a70199a49"
     data: "2a001000eb076000"

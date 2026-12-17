@@ -15,5 +15,5 @@ write:
   # cmpltu .L2 2,b4,b0 (0x00104BDA) -> cmpltu .L2 5,b4,b0 (0x0010ABDA): ucst5, bits 13-17; little-endian bytes
   - model: ms70cdr-2.10
     addr: 0xC00AEB94
-    expect: "da4b1000"
+    expect_sha256: "9c20fa810cec0a10ba95b20f92b5d3ebe26cf1d9c81469b2854c0a37500947e3"
     data: "daab1000"

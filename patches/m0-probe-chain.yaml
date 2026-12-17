@@ -10,6 +10,6 @@ write:
   # Audio block: the slot loop's first fetch packet -> chain (+ 4 zero words)
   - model: ms70cdr-2.10
     addr: 0x1181BE00
-    expect: "2a9874026a076002270446567f9000005aa300026e0c07b5132a0010200080e4"
+    expect_sha256: "30064ac1dbcdfa327048b826025005802b74b09e1045b4f0cfd59c19d1e64e84"
     data: "2a88980fea07e00f62037c000080000000000000000000000000000000000000"
     source: asm/m0_probe/chain_jump.S

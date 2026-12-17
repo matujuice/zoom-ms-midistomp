@@ -13,5 +13,5 @@ write:
   # callp 0xC00B8A74 || mv .L2 b1,b4 -> || mvk .L2 -1,b4 (compact, same packet header)
   - model: ms70cdr-2.10
     addr: 0xC00ADF90
-    expect: "c780"
+    expect_sha256: "4501602c3bd1e9573f4c05dff7e0a8eb02e421bb20dba73093c1cadeeb3ae762"
     data: "27fe"

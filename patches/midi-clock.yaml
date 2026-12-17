@@ -20,23 +20,23 @@ write:
   # End of Task_MIDI's byte loop: ldw *+b14(224),b0 -> callp trampoline
   - model: ms70cdr-2.10
     addr: 0xC00AEEE0
-    expect: "6e360000"
+    expect_sha256: "a5985717636fcc6675c70dfb15cd89b621f5463c606cfdbe0c8ca950c0834cee"
     data: "126ee51f"
   # Trampoline into L2 (the 16 zero bytes after a return)
   - model: ms70cdr-2.10
     addr: 0xC00A1A50
-    expect: "00000000000000000000000000000000"
+    expect_sha256: "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
     data: "2a207000eac008006203000000800000"
     source: asm/midi_clock/trampoline.S
   # Task_SwitchNrmlSpdRead's 16 ms round: callp Clock_getTicks -> callp poll trampoline
   - model: ms70cdr-2.10
     addr: 0xC00C6998
-    expect: "12943010"
+    expect_sha256: "a503a74a01fca73be918beedbdf293a7ebe018ac7f50c513d951449f0c1447e2"
     data: "122a0310"
   # Poll trampoline into L2 (the 16 zero bytes after a return)
   - model: ms70cdr-2.10
     addr: 0xC00C82D0
-    expect: "00000000000000000000000000000000"
+    expect_sha256: "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
     data: "2a007400eac008006203000000800000"
     source: asm/midi_clock/poll_trampoline.S
 section:

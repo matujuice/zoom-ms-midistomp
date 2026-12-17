@@ -13,7 +13,7 @@ write:
   # callp 0xC00B8A74 -> callp 0xC00F2E00 (same packet; pc-force-reload's mvk -1,b4 rides along)
   - model: ms70cdr-2.10
     addr: 0xC00ADF88
-    expect: "935e1510"
+    expect_sha256: "2800974d383858ce4a30dfe9c680fd46f3f29530f0cdbfcd59726916d1316d95"
     data: "13d08910"
 section:
   # The wrapper, in DDR in the free gap 0xC00F2D40-0xC00F3000

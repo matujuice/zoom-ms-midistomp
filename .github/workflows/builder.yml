@@ -26,6 +26,15 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install . pytest pyinstaller
+      # Zoom's updater is downloaded here only to test (the patch tests read its
+      # stock bytes; the yaml holds only their sha256); no upload contains it.
+      - name: Download Zoom's updater
+        run: |
+          $z = "$env:RUNNER_TEMP\zoom"; New-Item -ItemType Directory $z | Out-Null
+          curl.exe -sSfL -o "$z\w.zip" https://zoomcorp.com/documents/93/MS-70CDR_v2.10_Win_E.zip
+          Expand-Archive "$z\w.zip" $z
+          $u = Get-ChildItem $z -Recurse -Filter "ZOOM MS-70CDR v2.10 Updater.exe" | Select-Object -First 1
+          "MIDISTOMP_70CDR_UPDATER=$($u.FullName)" >> $env:GITHUB_ENV
       - run: python -m pytest -q
       - run: pyinstaller --onefile --console --name MIDISTOMP-builder-Windows --add-data "patches;patches" --add-data "models;models" scripts/midistomp_builder.py
       - name: Refuses a file that is not the stock updater
@@ -34,15 +43,11 @@ jobs:
           if ($LASTEXITCODE -ne 1) { exit 1 }
           if (Test-Path "MIDISTOMP V2.0 Updater.exe") { exit 1 }
           exit 0
-      # Zoom's updater is downloaded here only to test; no upload contains it.
       - name: Builds from Zoom's updater, MS-60B picked in the window
         env:
           MIDISTOMP_TEST_PICK: ms60b
         run: |
-          $z = "$env:RUNNER_TEMP\zoom"; New-Item -ItemType Directory $z | Out-Null
-          curl.exe -sSfL -o "$z\w.zip" https://zoomcorp.com/documents/93/MS-70CDR_v2.10_Win_E.zip
-          Expand-Archive "$z\w.zip" $z
-          $u = Get-ChildItem $z -Recurse -Filter "ZOOM MS-70CDR v2.10 Updater.exe" | Select-Object -First 1
+          $u = Get-Item $env:MIDISTOMP_70CDR_UPDATER
           '' | .\dist\MIDISTOMP-builder-Windows.exe $u.FullName
           if ($LASTEXITCODE -ne 0) { exit 1 }
           foreach ($n in "MIDISTOMP V2.0 MS-60B Updater.exe", "MIDISTOMP V2.0 MS-60B Updater (360MHz OC).exe") {

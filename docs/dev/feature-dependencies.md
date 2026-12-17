@@ -42,4 +42,4 @@ looper, mixer-m2, diag, ...). looper must come before mixer-m2.
 - **Needs the base:** diag; looper (also tempo-hold); mixer-m2, which is Mixer and Perform mode in one patch (looper optional).
 
 Not checked here: whether every free-standing patch also builds without the base (each one's
-`expect` is stock bytes, so it should). The release test in Modwerk only covers the full set.
+`expect_sha256` is stock bytes, so it should). The release test in Modwerk only covers the full set.

@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 
 from zoomms import asm, patcher
+from tests.stock import with_stock
 
 ROOT = Path(__file__).resolve().parent.parent
 PATCH = patcher.load(ROOT / "patches/pc-show-name.yaml")
@@ -25,9 +26,9 @@ def _callp_target(site, hexdata):
 def test_pc_load_callp_goes_to_the_wrapper():
     (w,) = PATCH["write"]
     assert (w["model"], w["addr"]) == ("ms70cdr-2.10", 0xC00ADF88)
-    assert _callp_target(w["addr"], w["expect"]) == 0xC00B8A74   # stock: the patch loader
+    assert _callp_target(w["addr"], with_stock(w)["expect"]) == 0xC00B8A74   # stock: the patch loader
     assert _callp_target(w["addr"], w["data"]) == WRAPPER
-    old, new = (int.from_bytes(bytes.fromhex(w[k]), "little") for k in ("expect", "data"))
+    old, new = (int.from_bytes(bytes.fromhex(with_stock(w)[k]), "little") for k in ("expect", "data"))
     assert old & 0xF000007F == new & 0xF000007F  # only the displacement changes (p-bit kept)
 
 
