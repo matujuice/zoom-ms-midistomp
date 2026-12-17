@@ -6,9 +6,12 @@ Patch kinds supported so far:
         Same-length byte replacement inside loaded sections. Must match exactly
         `count` times, so a patch written once works on every model's build
         or fails loudly.
-    write:     - model: ms50g-3.10  addr: 0x...  expect: "hex"  data: "hex"
-        Raw write at an address for one specific OS build; `expect` must match
-        (or one of a list, where another patch may have chained the same hook).
+    write:     - model: ms50g-3.10  addr: 0x...  expect_sha256: "..."  data: "hex"
+        Raw write at an address for one specific OS build. `expect_sha256` is
+        the sha256 of the stock bytes there (len(data) bytes), so no Zoom code
+        lives in the repo. `expect: "hex"` is only for bytes that are our own:
+        another patch's `data`, where it chained the same hook. Either may be a
+        list; the write goes ahead if any listed hex or hash matches.
     section:   - model: ms50g-3.10  addr: 0x...  data: "hex"  source: asm/...
         New code or data loaded by the boot image as an extra section (into RAM
         nothing else uses). `source` names the assembly it was built from;
@@ -44,6 +47,10 @@ from . import ais
 
 class PatchError(ValueError):
     pass
+
+
+def _list(v) -> list:
+    return v if isinstance(v, list) else [v]
 
 
 def _bytes(v) -> bytes:
@@ -94,10 +101,13 @@ def apply(img: ais.AisImage, patch: dict, build_id: str, stamp: dict | None = No
         if w["model"] != build_id:
             continue
         data = bytes.fromhex(w["data"])
-        expects = w["expect"] if isinstance(w["expect"], list) else [w["expect"]]   # a list: any of them
+        expects, hashes = _list(w.get("expect", [])), _list(w.get("expect_sha256", []))   # a list: any of them
+        if not expects and not hashes:
+            raise PatchError(f"{patch['name']}: write at 0x{w['addr']:08X} has no expect or expect_sha256")
         if any(len(e) != len(w["data"]) for e in expects):   # else unchecked bytes get overwritten
             raise PatchError(f"{patch['name']}: write at 0x{w['addr']:08X} is not the length of its expect")
-        if not any(img.read(w["addr"], len(e) // 2) == bytes.fromhex(e) for e in expects):
+        old = img.read(w["addr"], len(data))
+        if old not in map(bytes.fromhex, expects) and hashlib.sha256(old).hexdigest() not in hashes:
             raise PatchError(f"{patch['name']}: bytes at 0x{w['addr']:08X} are not the expected ones")
         img.write(w["addr"], data)
         log.append(f"write 0x{w['addr']:08X} {len(data)} B")

@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 
 from zoomms import patcher
+from tests.stock import with_stock
 
 ROOT = Path(__file__).resolve().parent.parent
 PATCH = patcher.load(ROOT / "patches/fx-category.yaml")
@@ -57,7 +58,7 @@ def test_writes_point_at_the_section():
     assert code[256:260] == bytes.fromhex("29249501")                 # next: mvkl nxt, a3
     assert code[272:276] == bytes.fromhex("28309501")                 # prev: mvkl prv, a3
     assert code[320:324] == bytes.fromhex("2b823d00")                 # enter: mvkl GO, b0
-    assert _disp(0xC00A90D4, W[0xC00A90D4]["expect"]) == 0xC00A0144
+    assert _disp(0xC00A90D4, with_stock(W[0xC00A90D4])["expect"]) == 0xC00A0144
     assert _disp(0xC00A90D4, W[0xC00A90D4]["data"]) == draw
     assert _disp(0xC00A7B00, W[0xC00A7B00]["data"]) == enter
     assert _word(W[0xC00A7B00]["data"]) >> 28 == 0                    # unconditional
@@ -68,10 +69,10 @@ def test_writes_point_at_the_section():
     pairs = ((0xC00A7B20, 0xC00A7B24, 0xC00ECAC8, a), (0xC00A7BD4, 0xC00A7BD8, 0xC00ECAC8, a),
              (0xC00A912C, 0xC00A9130, 0xC00ECA68, a + 24), (0xC00A9134, 0xC00A9138, 0xC00ECA80, a + 48)) + labels
     for lo, hi, old, new in pairs:
-        assert _mvk_pair(W[lo]["expect"], W[hi]["expect"]) == old
+        assert _mvk_pair(with_stock(W[lo])["expect"], with_stock(W[hi])["expect"]) == old
         assert _mvk_pair(W[lo]["data"], W[hi]["data"]) == new
     for x in (0xC00A90D4, 0xC00A90E0) + tuple(a for p in pairs for a in p[:2]):
-        old, new = _word(W[x]["expect"]), _word(W[x]["data"])     # only the constant changes
+        old, new = _word(with_stock(W[x])["expect"]), _word(W[x]["data"])     # only the constant changes
         assert old & ~(0x1FFFFF << 7) == new & ~(0x1FFFFF << 7)
     assert W[0xC00A7A50]["data"] == "27c6" and W[0xC00A7A56]["data"] == "40c4"  # mod 6
 

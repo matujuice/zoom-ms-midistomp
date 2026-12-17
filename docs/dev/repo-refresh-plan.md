@@ -131,7 +131,7 @@ All of these are done before v2.0 ships.
   - Stock flash capture on Luca's pedal, firmware data stripped from the log.
   - Effects pack: replace the Zoom blobs `linesel_handlers.bin` and `divf_rts.bin` (in every ZDL) and the stock
     attribute bytes.
-  - Optional: YAML `expect` fields to sha256 (they hold ~900 B of stock OS bytes).
+  - Done: YAML `expect` fields of stock bytes are now `expect_sha256`.
   - **v2.0:** `transport-block.md` and effects `src/custom/common/zmt.h:4-5` drift: they say MS-50G only, the
     0xC00CA630 poll site (70CDR: 0xC00C6998), words 6/7 reserved (release-blockers session, with words 6/7).
 - **Research: PERFORM, one effect per control with a parameter per gesture.** A knob (or key) targets one

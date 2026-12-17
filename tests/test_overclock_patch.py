@@ -3,6 +3,7 @@ from pathlib import Path
 import pytest
 
 from zoomms import asm, patcher
+from tests.stock import with_stock
 
 ROOT = Path(__file__).resolve().parent.parent
 SPEEDS = ["360f", "408f"]  # 408F failed on both test pedals (51ba9bb) before the SPI divider writes
@@ -30,4 +31,4 @@ def test_dsp_limit_write_expects_dsp_limit_result(speed):
     ws = [w for w in patcher.load(ROOT / f"patches/cpu-{speed}.yaml")["write"] if w["addr"] in lim]
     assert ws
     for w in ws:
-        assert w["expect"] == lim[w["addr"]]
+        assert with_stock(w)["expect"] == lim[w["addr"]]

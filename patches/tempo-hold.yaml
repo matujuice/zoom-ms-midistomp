@@ -18,162 +18,162 @@ write:
   # HOLD FOR says (callp HOLD FOR getter -> mvk .S1 1,a4)
   - model: ms70cdr-2.10
     addr: 0xC00ACAB8
-    expect: "12231b10"
+    expect_sha256: "3cba6ed9079be4c25421f9ba04a5703fbafeb5c5cd063c97fef33f350f6b402a"
     data: "a8000002"
   # Footswitch release with the tempo screen open: always taps (same)
   - model: ms70cdr-2.10
     addr: 0xC00AC920
-    expect: "12531b10"
+    expect_sha256: "17632918c0805052f2dbe62c6fdc4bb3f6101ff6e98ad29c25c2aee491805959"
     data: "a8000002"
   # Tempo screen (state 2) timeout: set a6,0,30,a6 (forever) -> mvk .S1 2000,a6
   - model: ms70cdr-2.10
     addr: 0xC00CCCC8
-    expect: "891e1803"
+    expect_sha256: "c68725a12a365c69ebb32fbb5e5c15339dac453ba76cc7934e9024e0d2fc28f0"
     data: "29e80303"
   # Tempo box (x, y, w, h halfwords, only the tempo screen uses it): y 29 h 26
   # -> y 27 h 37, down to the bottom row, so our line fits inside it
   - model: ms70cdr-2.10
     addr: 0xC00EB700
-    expect: "04001d0078001a00"
+    expect_sha256: "c0ff96336580ee32ab2791693ed3c9df39cfa62d26887734731c09f6226276fe"
     data: "04001b0078002500"
   # Softkey label "TAP" (0xC00EC8CF) -> "TEMPO" (0xC00EB0DC, the tempo box title)
   - model: ms70cdr-2.10
     addr: 0xC00CB2A8
-    expect: "aa676402"
+    expect_sha256: "c6452b50d294f866ec22119177e569f139b876094c57c638aea9d5e215330616"
     data: "2a6e5802"
   # Call site: the overlay draw for states 2 and 5 (stock 0xC00AAB10) -> tempo_draw trampoline
   - model: ms70cdr-2.10
     addr: 0xC00BB050
-    expect: "135adf1f"
+    expect_sha256: "7c53ecf512c0e54cdb69d96426d532fc8704457fb6bd443595e57ab9840b9375"
     data: "93bd2010"
   - model: ms70cdr-2.10
     addr: 0xC00CB62C
-    expect: "00000000000000000000000000000000"
+    expect_sha256: "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
     data: "2a407d00eac008006203000000800000"
     source: asm/tempo_hold/tempo_draw_trampoline.S
   # Call site: the key loop's knob turn call (stock 0xC00AC0E8) -> knob trampoline
   - model: ms70cdr-2.10
     addr: 0xC00ACFE8
-    expect: "1321fe1f"
+    expect_sha256: "0871f881cb7c5121ae78a6b2ba60cf0b25936c085916825470a0c07f0c9f0a1f"
     data: "13f24810"
   - model: ms70cdr-2.10
     addr: 0xC00D1770
-    expect: "00000000000000000000000000000000"
+    expect_sha256: "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
     data: "2a447d00eac008006203000000800000"
     source: asm/tempo_hold/knob_trampoline.S
   # Call site: the knob press tap (stock 0xC00BA488) -> tap trampoline
   - model: ms70cdr-2.10
     addr: 0xC00AC8D0
-    expect: "12791b10"
+    expect_sha256: "acb76874db7de81711fa137f7de56b0f213294a4b25d5f55cd90e97359af9de6"
     data: "12664a10"
   # Call site: the footswitch release tap -> tap trampoline
   - model: ms70cdr-2.10
     addr: 0xC00AC930
-    expect: "126d1b10"
+    expect_sha256: "219d4562560cdc47b2953c8a571e36b54b03cd7be279d0b652c13e1666fc8d20"
     data: "125a4a10"
   - model: ms70cdr-2.10
     addr: 0xC00D1BF0
-    expect: "00000000000000000000000000000000"
+    expect_sha256: "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
     data: "2a487d00eac008006203000000800000"
     source: asm/tempo_hold/tap_trampoline.S
   # Call site: the footswitch press flip (stock 0xC00ABCB8) -> toggle trampoline
   - model: ms70cdr-2.10
     addr: 0xC00ACB0C
-    expect: "1237fe1f"
+    expect_sha256: "7f7cfc7cd305933a5e3f2b5a0e93fc8b2cb783f8ab0608800a85ffc041e4591e"
     data: "12864c10"
   - model: ms70cdr-2.10
     addr: 0xC00D2F30
-    expect: "00000000000000000000000000000000"
+    expect_sha256: "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
     data: "2a4c7d00eac008006203000000800000"
     source: asm/tempo_hold/toggle_trampoline.S
   # Call site: the key loop's footswitch release call (stock 0xC00AC8FC) -> release trampoline
   - model: ms70cdr-2.10
     addr: 0xC00AD1B8
-    expect: "93ebfe1f"
+    expect_sha256: "73e83df92027d1e08c86dac693ed987a62a12e58bcf8aa7bac84956c7016a083"
     data: "132a4d10"
   - model: ms70cdr-2.10
     addr: 0xC00D3AF0
-    expect: "00000000000000000000000000000000"
+    expect_sha256: "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
     data: "2a507d00eac008006203000000800000"
     source: asm/tempo_hold/release_trampoline.S
   # Call site: the key loop's type hold call, event 228 (stock 0xC00ABA58) -> combo trampoline
   - model: ms70cdr-2.10
     addr: 0xC00ACF6C
-    expect: "135ffd1f"
+    expect_sha256: "bcc06676dbb2559b6a123ec05ca4ed74d08361e44eea48bf71a4d37b929f8d67"
     data: "13264e10"
   # event 229 too -> combo trampoline
   - model: ms70cdr-2.10
     addr: 0xC00ACF40
-    expect: "1363fd1f"
+    expect_sha256: "2b8dfdc375dec1502dada2f1f5e34824a834e89d4aa645f0a445756edfc6b5b9"
     data: "132a4e10"
   # Call site: the cursor hold call, events 230/231 (stock 0xC00AB968) -> combo trampoline
   - model: ms70cdr-2.10
     addr: 0xC00ACF10
-    expect: "134dfd1f"
+    expect_sha256: "8ca0dbeae4074d4140ef1149797bec5207a143ea8290a9e4a43664cc967ff549"
     data: "13324e10"
   - model: ms70cdr-2.10
     addr: 0xC00D4090
-    expect: "00000000000000000000000000000000"
+    expect_sha256: "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
     data: "2a547d00eac008006203000000800000"
     source: asm/tempo_hold/combo_trampoline.S
   # Call site: the key loop's footswitch hold call, event 224 (stock 0xC00ABD30) -> hold trampoline
   - model: ms70cdr-2.10
     addr: 0xC00ACFC0
-    expect: "13aefd1f"
+    expect_sha256: "d9e512b77f0769b973d6734ef3765bf9f29535e23b4d7712154002a2370896b7"
     data: "13564e10"
   - model: ms70cdr-2.10
     addr: 0xC00D4270
-    expect: "00000000000000000000000000000000"
+    expect_sha256: "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
     data: "2a907f00eac008006203000000800000"
     source: asm/tempo_hold/hold_trampoline.S
   # Call site: AUTO SAVE's patch-changed check (stock 0xC00B8534) -> dirty trampoline
   - model: ms70cdr-2.10
     addr: 0xC00ACBC4
-    expect: "922e1710"
+    expect_sha256: "bda826357f85297b57b9dfe52a9f48dbfe184823bc9dd52848b49be42c51c63d"
     data: "127e4f10"
   - model: ms70cdr-2.10
     addr: 0xC00D47B0
-    expect: "00000000000000000000000000000000"
+    expect_sha256: "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
     data: "2a947f00eac008006203000000800000"
     source: asm/tempo_hold/dirty_trampoline.S
   # Call site: the type button release calls, events 69/71 (stock 0xC00AC450) -> swallow trampoline
   - model: ms70cdr-2.10
     addr: 0xC00AD0D8
-    expect: "1372fe1f"
+    expect_sha256: "63cf8d59d85e937b6642cda6597847a1bd06f9b2c84eceb03cabf99d0d4d9dc8"
     data: "13c65610"
   # event 71 too -> swallow trampoline
   - model: ms70cdr-2.10
     addr: 0xC00AD088
-    expect: "137afe1f"
+    expect_sha256: "3746dd1a1e713c5f02f4ca7dd18e64b52d76e28433a67c492976f0afc83636fc"
     data: "13ce5610"
   # Call site: the cursor release call, events 73/75 (stock 0xC00AC30C) -> swallow trampoline
   - model: ms70cdr-2.10
     addr: 0xC00AD038
-    expect: "935dfe1f"
+    expect_sha256: "bc95563be19b519e271a1b487f30b700b21deb490cea71c744e2eecf6ed37bb0"
     data: "13da5610"
   - model: ms70cdr-2.10
     addr: 0xC00D86F0
-    expect: "00000000000000000000000000000000"
+    expect_sha256: "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
     data: "2a987f00eac008006203000000800000"
     source: asm/tempo_hold/swallow_trampoline.S
   # Middle knob release (event 65, stock 0xC00AC790) -> tuner_exit
   - model: ms70cdr-2.10
     addr: 0xC00AD170
-    expect: "13c6fe1f"
+    expect_sha256: "5308bf36c6bda047d37fa58a4a1fde30a32dca90b755773b0355b70cd16183fb"
     data: "13765710"
   - model: ms70cdr-2.10
     addr: 0xC00D8D10
-    expect: "00000000000000000000000000000000"
+    expect_sha256: "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
     data: "2ae07300eac008006203000000800000"
     source: asm/tempo_hold/tuner_exit_trampoline.S
   # Tuner screen, middle knob softkey (stock 0xC009F8F0 with a blank label) -> EXIT
   - model: ms70cdr-2.10
     addr: 0xC00BAD40
-    expect: "1376c91f"
+    expect_sha256: "67572da8396b282365a0322ba1530d04d5f21013781e14052fd95b2e61285242"
     data: "139e3f10"
   - model: ms70cdr-2.10
     addr: 0xC00DAA30
-    expect: "00000000000000000000000000000000"
+    expect_sha256: "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
     data: "2a7e48026a07600212da890f00800000"
     source: asm/tempo_hold/tuner_label_trampoline.S
 section:

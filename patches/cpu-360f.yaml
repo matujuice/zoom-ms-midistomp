@@ -25,9 +25,9 @@ write:
   # Found in DialUp CFW (github.com/Senty3kat/dialup5-cfw, dialup-oc408).
   - model: ms70cdr-2.10
     addr: 0xC00DB470         # LCD SPIFMT 0x9508 -> 0xB308: /150 -> /180 = 1.0 MHz (was 1.2)
-    expect: "2884ca03"
+    expect_sha256: "86d5ef281bdf5d1f173a3c6570f4a5cbc7c44b662c68ed48d77a5004a8a9127b"
     data: "2884d903"
   - model: ms70cdr-2.10
     addr: 0xC00DB484         # flash SPIFMT 0x0208 -> 0x0308: /3 -> /4 = 45 MHz (was 60, stock 50)
-    expect: "2a040100"
+    expect_sha256: "2bf0b2356b864eced6a7dff8cb7acd3921c6f471c83046bccee91bc97052319e"
     data: "2a840100"

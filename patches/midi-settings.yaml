@@ -15,96 +15,96 @@ write:
   # Key switch table, screen 1 (SETTINGS) -> settings_keys
   - model: ms70cdr-2.10
     addr: 0xC00EEFA0
-    expect: "b4830ac0"
+    expect_sha256: "9a27f4d396da103199cac1acdb1fc849ba133e109587c39bc4992672e2c375a3"
     data: "50ea8111"
   # Draw switch table, screen 1 -> settings_draw
   - model: ms70cdr-2.10
     addr: 0xC00EEBB4
-    expect: "00940ac0"
+    expect_sha256: "461f81faf44d91fa5247a9ea92709c9cbf8b712bdcea0d94f4900ba371f024ae"
     data: "58ea8111"
   # Key switch table, screen 14 (unused by stock) -> midi_keys
   - model: ms70cdr-2.10
     addr: 0xC00EEFD4
-    expect: "10830ac0"
+    expect_sha256: "c2fd792e332fd9d7e5434e548e44e548b3102e2b77d808ed5dad4f7004a6c5b0"
     data: "60ea8111"
   # Draw switch table, screen 14 -> midi_draw
   - model: ms70cdr-2.10
     addr: 0xC00EEBE8
-    expect: "98930ac0"
+    expect_sha256: "6c28549f7f147f1f838be291a30919ed09d6bbcadddbccb13ff752acb388d001"
     data: "68ea8111"
   # Key switch table, screen 13 (unused by stock) -> opt_keys
   - model: ms70cdr-2.10
     addr: 0xC00EEFD0
-    expect: "10830ac0"
+    expect_sha256: "c2fd792e332fd9d7e5434e548e44e548b3102e2b77d808ed5dad4f7004a6c5b0"
     data: "70ea8111"
   # Draw switch table, screen 13 -> opt_draw
   - model: ms70cdr-2.10
     addr: 0xC00EEBE4
-    expect: "98930ac0"
+    expect_sha256: "6c28549f7f147f1f838be291a30919ed09d6bbcadddbccb13ff752acb388d001"
     data: "78ea8111"
   # Menu keys: the default stub's callp 0xC00A79B4 -> menu_keys
   - model: ms70cdr-2.10
     addr: 0xC00A8310
-    expect: "93d6fe1f"
+    expect_sha256: "bbb978e7546acc1765adc1b8e5c2216c4042077cd9c02db48d1d45a25d87d89c"
     data: "13322d10"
   - model: ms70cdr-2.10
     addr: 0xC00BEC90
-    expect: "00000000000000000000000000000000"
+    expect_sha256: "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
     data: "2a207500eac008006203000000800000"
     source: asm/midi_settings/menu_keys_trampoline.S
   # Menu draw: the default stub's callp 0xC00A7460 -> menu_draw
   - model: ms70cdr-2.10
     addr: 0xC00A9398
-    expect: "121cfc1f"
+    expect_sha256: "16d33a499a4d0ce6250ffc2732ed53d1243dad7bd922d8d6eba2f143e8e6bd03"
     data: "92883110"
   - model: ms70cdr-2.10
     addr: 0xC00C1FC4
-    expect: "00000000000000000000000000000000"
+    expect_sha256: "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
     data: "2a247500eac008006203000000800000"
     source: asm/midi_settings/menu_draw_trampoline.S
   # Version screen EXIT: back to the menu on entry 4, not 3 (compact mvk .L2 3,b4 -> 4)
   - model: ms70cdr-2.10
     addr: 0xC00A7638
-    expect: "2766"
+    expect_sha256: "83326979189a8336d9c47da00c41dff4f7a4aa5e79fd6ecbdd2d0b2ae7a1bfe2"
     data: "2786"
   # Settings save: callp pack -> pack_hook
   - model: ms70cdr-2.10
     addr: 0xC00BA3D4
-    expect: "938d3210"
+    expect_sha256: "19050aec93a3f1cdc6262f202bb0b080246a0d40de05d8e2132b39a1e94ce794"
     data: "1361ff1f"
   - model: ms70cdr-2.10
     addr: 0xC00B9EC8
-    expect: "00000000000000000000000000000000"
+    expect_sha256: "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
     data: "2a407500eac008006203000000800000"
     source: asm/midi_settings/pack_trampoline.S
   # Settings load at boot: callp unpack -> unpack_hook
   - model: ms70cdr-2.10
     addr: 0xC00BA77C
-    expect: "13fc3110"
+    expect_sha256: "849b2fca4355ad58443676be3a356d416ff9eea1142e1aefb5faed4911d1fd7f"
     data: "93500610"
   - model: ms70cdr-2.10
     addr: 0xC00BD9E4
-    expect: "00000000000000000000000000000000"
+    expect_sha256: "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
     data: "2a447500eac008006203000000800000"
     source: asm/midi_settings/unpack_trampoline.S
   # Record 51 (last patch) load at boot -> rec_load
   - model: ms70cdr-2.10
     addr: 0xC00B8B14
-    expect: "92f5f71f"
+    expect_sha256: "800a2632828c3fd4ae81de4a26493c3e50e86566ea348a849369f1a03fae9c81"
     data: "92c51710"
   - model: ms70cdr-2.10
     addr: 0xC00C492C
-    expect: "00000000000000000000000000000000"
+    expect_sha256: "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
     data: "2a4c7500eac008006203000000800000"
     source: asm/midi_settings/rec_load_trampoline.S
   # Record 51 save -> rec_save
   - model: ms70cdr-2.10
     addr: 0xC00B8420
-    expect: "93baf81f"
+    expect_sha256: "1bde59065f487996d421c1a92ec1ad41891fef826fc9ad800a171dc60699e06f"
     data: "13a91c10"
   - model: ms70cdr-2.10
     addr: 0xC00C6968
-    expect: "00000000000000000000000000000000"
+    expect_sha256: "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
     data: "2a507500eac008006203000000800000"
     source: asm/midi_settings/rec_save_trampoline.S
   # Task_MIDI CC call site (midi-cc.yaml's trampoline) and PC call site
@@ -115,11 +115,11 @@ write:
     data: "93d50710"
   - model: ms70cdr-2.10
     addr: 0xC00AEE90
-    expect: "1314fe1f"
+    expect_sha256: "941051e9c317f75e280199d0d981503013c713133937e780a39cf2460a18bee1"
     data: "93d10710"
   - model: ms70cdr-2.10
     addr: 0xC00B2D0C
-    expect: "00000000000000000000000000000000"
+    expect_sha256: "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb"
     data: "2a487500eac008006203000000800000"
     source: asm/midi_settings/gate_trampoline.S
 section:
