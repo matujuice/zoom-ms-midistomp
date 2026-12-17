@@ -1,5 +1,5 @@
 name: cpu-408f
-description: CPU 300 -> 408 MHz, SDRAM 136 MHz on SYSCLK5 (run-time PLL switch); DSP Full limit 300 -> 384 (comes after dsp-limit); SPI dividers for the faster SYSCLK2. Not hardware-tested.
+description: CPU 300 -> 408 MHz, SDRAM 136 MHz on SYSCLK5 (run-time PLL switch); DSP Full limit 300 -> 384 (comes after dsp-limit); SPI dividers for the faster SYSCLK2. Hardware-tested on MS-70CDR, MS-60B and MS-50G (2026-12).
 builds: [ms70cdr-2.10]
 # Zoom's bootloader skips MAIN's AIS PLL/SDRAM commands, so the clock is switched by code that
 # runs before the OS: MAIN's AIS jumps to it in L2 and it jumps on to c_int00
