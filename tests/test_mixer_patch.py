@@ -1,3 +1,4 @@
+import hashlib
 import importlib.util
 import re
 from pathlib import Path
@@ -5,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from zoomms import asm, patcher
+from tests.stock import stock_image, with_stock
 
 ROOT = Path(__file__).resolve().parent.parent
 PATCH = patcher.load(ROOT / "patches/mixer-m2.yaml")
@@ -68,7 +70,7 @@ def test_bytes_match_assembly_sources():
 
 
 def test_slot_loop_jumps_to_the_engine():
-    assert JUMP["expect"] == PROBE_CHAIN["write"][0]["expect"]     # the stock packet, as the probe hooks it
+    assert with_stock(JUMP)["expect"] == with_stock(PROBE_CHAIN["write"][0])["expect"]     # the stock packet, as the probe hooks it
     assert far_target(JUMP["data"]) == BASE + VEC["engine"]
     data = _data(JUMP)
     assert len(data) == 32 and data[16:] == b"\0" * 16              # a whole plain packet: no stale header
@@ -89,7 +91,7 @@ def test_callp_sites_reach_their_vectors():
              0xC00A7E50: "dirty", 0xC00A7FD8: "dirty", 0xC00ACD88: "dirty"}
     stock = {0xC00B8964: 0xC00B8294, 0xC00AE2EC: 0xC00B8294, 0xC00AE680: 0xC00B8474}
     for site, name in sites.items():
-        old, new = (int.from_bytes(bytes.fromhex(WRITES[site][k]), "little") for k in ("expect", "data"))
+        old, new = (int.from_bytes(bytes.fromhex(with_stock(WRITES[site])[k]), "little") for k in ("expect", "data"))
         assert callp_target(site, old) == stock.get(site, 0xC00B8534)
         assert callp_target(site, new) == BASE + VEC[name]
         assert old & ~0x0FFFFF80 == new & ~0x0FFFFF80               # same op, same p-bit
@@ -101,7 +103,7 @@ def test_effect_move_add_delete_reach_their_vectors():
              0xC00A8294: ("mv_delete", 0xC00C2030)}
     src = (ROOT / "asm/mixer/mixer.S").read_text()
     for site, (name, stock) in sites.items():
-        old, new = (int.from_bytes(bytes.fromhex(WRITES[site][k]), "little") for k in ("expect", "data"))
+        old, new = (int.from_bytes(bytes.fromhex(with_stock(WRITES[site])[k]), "little") for k in ("expect", "data"))
         assert callp_target(site, old) == stock
         assert callp_target(site, new) == BASE + VEC[name]
         assert old & ~0x0FFFFF80 == new & ~0x0FFFFF80               # same op, same p-bit
@@ -111,7 +113,7 @@ def test_effect_move_add_delete_reach_their_vectors():
 def test_save_packet_jumps_to_rec_save():
     w = WRITES[0xC00B84C0]
     assert far_target(w["data"]) == BASE + VEC["rec_save"]
-    old, new = _data({"data": w["expect"]}), _data(w)
+    old, new = _data({"data": with_stock(w)["expect"]}), _data(w)
     assert new[16:28] == old[16:28]                                  # 0xC00B84D0's first three words, unchanged
     assert _word(old, 7) >> 28 == 0xE and _word(new, 7) == 0         # header replaced by a nop: plain packet
 
@@ -120,23 +122,23 @@ def test_screen_15_tables_and_cc_link():
     assert int.from_bytes(bytes.fromhex(WRITES[0xC00EEFD8]["data"]), "little") == BASE + VEC["keys"]
     assert int.from_bytes(bytes.fromhex(WRITES[0xC00EEBEC]["data"]), "little") == BASE + VEC["draw"]
     cc = WRITES[0xC00F2818]
-    assert far_target(cc["expect"]) == 0xC00F2020 and far_target(cc["data"]) == BASE + VEC["cc"]
+    assert far_target(with_stock(cc)["expect"]) == 0xC00F2020 and far_target(cc["data"]) == BASE + VEC["cc"]
     handler = [s for s in MIDI_CC["section"] if s["addr"] == 0xC00F2800][0]
-    assert _data(handler)[0x18:0x20].hex() == cc["expect"]
+    assert _data(handler)[0x18:0x20].hex() == with_stock(cc)["expect"]
 
 
 def test_auto_save_hook_retargets_tempo_hold():
     w = WRITES[0x1181FF80]
     hold2 = [s for s in patcher.load(ROOT / "patches/tempo-hold.yaml")["section"] if s["addr"] == 0x1181FF20][0]
-    assert _data(hold2)[0x60:0x68].hex() == w["expect"]
-    assert far_target(w["expect"]) == 0xC00B8534 and far_target(w["data"]) == BASE + VEC["dirty"]
+    assert _data(hold2)[0x60:0x68].hex() == with_stock(w)["expect"]
+    assert far_target(with_stock(w)["expect"]) == 0xC00B8534 and far_target(w["data"]) == BASE + VEC["dirty"]
 
 
 def test_poll_trampoline_chains_through_the_mixer():
     w = WRITES[0xC00C82D0]
     clock = [x for x in patcher.load(ROOT / "patches/midi-clock.yaml")["write"] if x["addr"] == 0xC00C82D0][0]
     looper = [x for x in patcher.load(ROOT / "patches/looper.yaml")["write"] if x["addr"] == 0xC00C82D0][0]
-    assert w["expect"] == [clock["data"], looper["data"]] and far_target(clock["data"]) == 0x1181E800   # midi-clock's, to poll.S
+    assert with_stock(w)["expect"] == [clock["data"], looper["data"]] and far_target(clock["data"]) == 0x1181E800   # midi-clock's, to poll.S
     assert far_target(w["data"]) == BASE + VEC["poll"]
     src = (ROOT / "asm/mixer/mixer.S").read_text()
     assert ".equ    POLL, 0x1181E800" in src                                         # the mixer poll goes on there,
@@ -148,7 +150,7 @@ def test_menu_writes_match_the_settings_section():
     sb = _data(sec)
     for addr in (0x1181EF78, 0x1181F0B0, 0x1181F0F0, 0x1181F27C):
         w = WRITES[addr]
-        assert sb[addr - 0x1181EA00:][:len(bytes.fromhex(w["expect"]))].hex() == w["expect"]
+        assert sb[addr - 0x1181EA00:][:len(bytes.fromhex(with_stock(w)["expect"]))].hex() == with_stock(w)["expect"]
     assert far_target(WRITES[0x1181EF78]["data"]) == BASE + MENU7
     assert far_target(WRITES[0x1181F0F0]["data"]) == BASE + MENUSCR
     menu = sb[0x1181EB80 - 0x1181EA00:][:20]                         # settings.S menu_names
@@ -226,12 +228,12 @@ def test_chain_screen_hooks():
     tables = {0xC00EEFA8: (0xC00A83A0, "keys"), 0xC00EEBBC: (0xC00A93F0, "draw")}   # screen 3 entries, stock stubs
     for addr, (stock, name) in tables.items():
         w = WRITES[addr]
-        assert int.from_bytes(bytes.fromhex(w["expect"]), "little") == stock
+        assert int.from_bytes(bytes.fromhex(with_stock(w)["expect"]), "little") == stock
         assert int.from_bytes(bytes.fromhex(w["data"]), "little") == CSEC["addr"] + CVEC[name]
     callps = {0xC00A832C: (0xC00A7A6C, "s33_keys"), 0xC00CB284: (0xC00BB92C, "ab_tag"),
               0xC00AF2E4: (0xC00E14C0, "arena_e")}                   # #90: effect reload entry
     for site, (stock, name) in callps.items():
-        old, new = (int.from_bytes(bytes.fromhex(WRITES[site][k]), "little") for k in ("expect", "data"))
+        old, new = (int.from_bytes(bytes.fromhex(with_stock(WRITES[site])[k]), "little") for k in ("expect", "data"))
         assert callp_target(site, old) == stock
         assert callp_target(site, new) == CSEC["addr"] + CVEC[name]
         assert old & ~0x0FFFFF80 == new & ~0x0FFFFF80               # same op, same p-bit
@@ -239,7 +241,7 @@ def test_chain_screen_hooks():
 
 def test_idle_kaleido_hook_and_settings_bits():
     site = 0xC00ACE08                                                # UI task loop: key class of each event, before dispatch
-    old, new = (int.from_bytes(bytes.fromhex(WRITES[site][k]), "little") for k in ("expect", "data"))
+    old, new = (int.from_bytes(bytes.fromhex(with_stock(WRITES[site])[k]), "little") for k in ("expect", "data"))
     assert callp_target(site, old) == 0xC00D13B4
     assert callp_target(site, new) == CSEC["addr"] + CVEC["idle_ev"]
     assert old & ~0x0FFFFF80 == new & ~0x0FFFFF80                   # same op, same p-bit
@@ -259,7 +261,7 @@ def test_perform_screen_11_hooks():
     tables = {0xC00EEFC8: (0xC00A8310, "perf_keys"), 0xC00EEBDC: (0xC00A9398, "perf_draw")}   # free screen 11, stock stubs
     for addr, (stock, name) in tables.items():
         w = WRITES[addr]
-        assert int.from_bytes(bytes.fromhex(w["expect"]), "little") == stock
+        assert int.from_bytes(bytes.fromhex(with_stock(w)["expect"]), "little") == stock
         assert int.from_bytes(bytes.fromhex(w["data"]), "little") == CSEC["addr"] + CVEC[name]
     hdr = (ROOT / "asm/perform/perform.h").read_text()
     assert re.search(r"#define PT_SIZE 208\s", hdr)                 # 50 of them in record 50 (R50_SIZE)
@@ -277,8 +279,8 @@ def test_record_50_holds_the_settings_table():
     assert end <= copy and copy + size <= 0xC010A000 and 0xC0116000 <= r50 and r50 + size <= 0xC0118C00   # copy below MASTER; R50 between MASTER and looper region 1
     assert re.search(rf"\.equ\s+R50,\s*0x{r50:08X}", (ROOT / "asm/mixer/mixer.S").read_text())
     table = WRITES[0xC00EA9A8]                                       # record size table, entry 50
-    assert (table["expect"], table["data"]) == ("18000000", size.to_bytes(4, "little").hex())
-    w = {(a, k): int.from_bytes(bytes.fromhex(WRITES[a][k]), "little") for a in (0xC00B48C0, 0xC00B48C8) for k in ("expect", "data")}
+    assert (with_stock(table)["expect"], table["data"]) == ("18000000", size.to_bytes(4, "little").hex())
+    w = {(a, k): int.from_bytes(bytes.fromhex(with_stock(WRITES[a])[k]), "little") for a in (0xC00B48C0, 0xC00B48C8) for k in ("expect", "data")}
     cst = lambda a, k: w[(a, k)] >> 7 & 0xFFFF
     assert cst(0xC00B48C8, "expect") << 16 | cst(0xC00B48C0, "expect") == 0xC009D7D0   # compaction buffer, stock
     assert cst(0xC00B48C8, "data") << 16 | cst(0xC00B48C0, "data") == copy
@@ -287,7 +289,7 @@ def test_record_50_holds_the_settings_table():
         assert w[(a, "expect")] & ~(0xFFFF << 7) == w[(a, "data")] & ~(0xFFFF << 7)
     callps = {0xC00BA798: (0xC00B4AAC, "r50_load"), 0xC00BA3F8: (0xC00B49F4, "r50_save")}
     for site, (stock, name) in callps.items():
-        old, new = (int.from_bytes(bytes.fromhex(WRITES[site][k]), "little") for k in ("expect", "data"))
+        old, new = (int.from_bytes(bytes.fromhex(with_stock(WRITES[site])[k]), "little") for k in ("expect", "data"))
         assert callp_target(site, old) == stock
         assert callp_target(site, new) == CSEC["addr"] + CVEC[name]
         assert old & ~0x0FFFFF80 == new & ~0x0FFFFF80
@@ -302,13 +304,13 @@ def test_pedal_input_hooks():
     ms = {w["addr"]: w for w in patcher.load(ROOT / "patches/midi-settings.yaml")["write"]}
     for addr, name in PEDAL_HOOKS.items():
         w = WRITES[addr]
-        assert w["expect"] == ms[addr]["data"]                          # on top of midi-settings
+        assert with_stock(w)["expect"] == ms[addr]["data"]                          # on top of midi-settings
         data = bytes.fromhex(w["data"])
         if len(data) == 4:
             assert int.from_bytes(data, "little") == CSEC["addr"] + CVEC[name]
         else:                                                           # mvkl/mvkh b0, then as midi-settings
             lo, hi = (_word(data, i) >> 7 & 0xFFFF for i in (0, 1))
-            assert hi << 16 | lo == CSEC["addr"] + CVEC[name] and data[8:] == bytes.fromhex(w["expect"])[8:]
+            assert hi << 16 | lo == CSEC["addr"] + CVEC[name] and data[8:] == bytes.fromhex(with_stock(w)["expect"])[8:]
 
 
 def test_pedal_input_names_settings_s_addresses():
@@ -369,26 +371,15 @@ def _spans(names):
             yield w["addr"], w["addr"] + len(bytes.fromhex(w["data"])), p + " write"
 
 
-def _stock_image():
-    # Needs Zoom's MS-70CDR 2.10 updater (never committed): MIDISTOMP_70CDR_UPDATER=path
-    import os
-    from zoomms import ais, parts
-    path = Path(os.environ.get("MIDISTOMP_70CDR_UPDATER", ROOT / "MS-70CDR_v2.10_Win_E/ZOOM MS-70CDR v2.10 Updater.exe"))
-    if not path.is_file():
-        pytest.skip("no MS-70CDR updater")
-    os_part = next(p for p in parts.find_parts(path) if p.resource_id == 129)
-    return ais.parse(parts.read_part(path, os_part))
-
-
-def test_effect_hooks_expect_the_stock_image():
-    img = _stock_image()
+def test_effect_hooks_expect_thestock_image():
+    img = stock_image()
     for site in (0xC00B76A4, 0xC00A7BE0, 0xC00A8294, 0xC00EEFA8, 0xC00EEBBC, 0xC00A832C,
                  0xC00CB284, 0xC00ACE08, 0xC00AF2E4):
-        assert img.read(site, 4).hex() == WRITES[site]["expect"]
+        assert hashlib.sha256(img.read(site, 4)).hexdigest() == WRITES[site]["expect_sha256"]
 
 
 def test_save_buf_is_the_stock_live_save_buffer():
-    img = _stock_image()
+    img = stock_image()
     lo, hi = (int.from_bytes(img.read(a, 4), "little") >> 7 & 0xFFFF for a in (0xC00B84D8, 0xC00B84E0))
     stock = hi << 16 | lo                                            # 0xC00B84D0: mvk / mvkh of the buffer it packs into
     src = (ROOT / "asm/mixer/mixer.S").read_text()
@@ -396,7 +387,7 @@ def test_save_buf_is_the_stock_live_save_buffer():
 
 
 def test_host_fonts_match_the_os_fonts_fonts_h_reads():
-    img = _stock_image()                                             # the host copies stand in for these on the PC
+    img = stock_image()                                             # the host copies stand in for these on the PC
     src = (ROOT / "tests/host_fonts.h").read_text()
     for name, addr in re.findall(r"#define (F7|OS6|SOFT) \(\(const unsigned char \*\)(0x[0-9A-F]+)\)",
                                  (ROOT / "asm/common/fonts.h").read_text()):

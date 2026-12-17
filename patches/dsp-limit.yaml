@@ -7,6 +7,6 @@ write:
   # DSP Full check 0xC00BB4E0: the limit 225.0f -> 300.0f (mvkh .S2 0x4361 -> 0x4396, b4)
   - model: ms70cdr-2.10
     addr: 0xC00BB52C
-    expect: "eab02102"
+    expect_sha256: "1d7269d11c41c02030991cc5485fbc4f73ebff584b36d5bcb2c1b0aa80961cf5"
     data: "6acb2102"
     source: asm/m0_probe/dsp_limit.S
