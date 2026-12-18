@@ -68,7 +68,7 @@ def test_mac_titles_fit_zooms(monkeypatch, tmp_path):
     assert len(Path(builder.OUT_NAME_MAC).stem) <= zoom and len(builder.TITLE_OC_MAC) <= zoom
     seen = []
     monkeypatch.setattr(builder.cli, "main", lambda argv: seen.append(argv) or 0)
-    builder.build(tmp_path / "z.app", tmp_path / builder.OUT_NAME_OC_MAC, mac=True, cpu="360f")
+    builder.build(tmp_path / "z.app", tmp_path / builder.OUT_NAME_OC_MAC, mac=True, cpu="408f")
     builder.build(tmp_path / "z.app", tmp_path / builder.OUT_NAME_MAC, mac=True)
     title = lambda argv: argv[argv.index("--title") + 1]
     assert title(seen[0]) == builder.TITLE_OC_MAC and title(seen[1]) == builder.TITLE_MAC
@@ -79,7 +79,7 @@ def test_pedal_choice(monkeypatch):
         monkeypatch.setattr("builtins.input", lambda: typed)
         assert builder.ask_pedal_typed() == want
     assert builder.out_name(builder.OUT_NAME_OC_MAC, "ms70cdr") == builder.OUT_NAME_OC_MAC
-    assert builder.out_name(builder.OUT_NAME_OC, "ms50g") == "MIDISTOMP V2.0 MS-50G Updater (360MHz OC).exe"
+    assert builder.out_name(builder.OUT_NAME_OC, "ms50g") == "MIDISTOMP V2.0 MS-50G Updater (408MHz OC).exe"
     assert {k for k, _ in builder.PEDALS} == set(builder.models.load_all(builder.ROOT / "models"))
 
 

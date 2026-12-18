@@ -33,8 +33,8 @@ BASE = ["version-2.0", "boot-logo", "midi-cc", "midi-clock", "midi-settings", "t
 PATCHES = BASE + ["looper", "mixer-m2", "diag", "dsp-limit", "fx-category", "pc-force-reload", "pc-show-name", "sysex-fx-slots", "identity-tag"]   # looper, then mixer-m2, then diag; m0-probe stays test-only
 OUT_NAME = "MIDISTOMP V2.0 Updater.exe"
 OUT_NAME_MAC = "MIDISTOMP V2.0 Updater.app"
-OUT_NAME_OC = "MIDISTOMP V2.0 Updater (360MHz OC).exe"
-OUT_NAME_OC_MAC = "MIDISTOMP V2.0 Updater (360MHz OC).app"
+OUT_NAME_OC = "MIDISTOMP V2.0 Updater (408MHz OC).exe"
+OUT_NAME_OC_MAC = "MIDISTOMP V2.0 Updater (408MHz OC).app"
 TITLE_MAC = "MIDISTOMP V2.0 Updater"        # the Mac title can't be longer than Zoom's 27 characters
 TITLE_OC_MAC = "MIDISTOMP V2.0 OC Updater"
 PEDALS = [("ms70cdr", "MS-70CDR"), ("ms60b", "MS-60B"), ("ms50g", "MS-50G")]   # first is the default
@@ -170,10 +170,10 @@ def run(args: list[str]) -> int:
     if pedal is None:
         print("No pedal chosen. Nothing was written.")
         return 1
-    # Two files from one drag: stock 300 MHz, and an opt-in 360 MHz overclock
+    # Two files from one drag: stock 300 MHz, and an opt-in 408 MHz overclock
     # build (tested on 70CDR, 60B and 50G since the flash bus fix, issue #79).
     builds = [(updater.with_name(out_name(OUT_NAME_MAC if mac else OUT_NAME, pedal)), None),
-              (updater.with_name(out_name(OUT_NAME_OC_MAC if mac else OUT_NAME_OC, pedal)), "360f")]
+              (updater.with_name(out_name(OUT_NAME_OC_MAC if mac else OUT_NAME_OC, pedal)), "408f")]
     for out, cpu in builds:
         if mac and out.exists():
             print(f"{out} already exists; move it away first. Nothing was written.")
@@ -198,7 +198,7 @@ def run(args: list[str]) -> int:
             else:
                 print(f"\nCould not sign it. In Terminal run:\n{sign}")
         done.append(out)
-    print(f"\nDone: {done[0]} (for the {dict(PEDALS)[pedal]})\nAlso built: {done[1]} (360 MHz overclock, optional)"
+    print(f"\nDone: {done[0]} (for the {dict(PEDALS)[pedal]})\nAlso built: {done[1]} (408 MHz overclock, optional)"
           "\nFlash the one you want in update mode (see the MIDISTOMP user guide).")
     return 0
 

@@ -50,7 +50,7 @@ jobs:
           $u = Get-Item $env:MIDISTOMP_70CDR_UPDATER
           '' | .\dist\MIDISTOMP-builder-Windows.exe $u.FullName
           if ($LASTEXITCODE -ne 0) { exit 1 }
-          foreach ($n in "MIDISTOMP V2.0 MS-60B Updater.exe", "MIDISTOMP V2.0 MS-60B Updater (360MHz OC).exe") {
+          foreach ($n in "MIDISTOMP V2.0 MS-60B Updater.exe", "MIDISTOMP V2.0 MS-60B Updater (408MHz OC).exe") {
             if (-not (Test-Path (Join-Path $u.DirectoryName $n))) { "missing $n"; exit 1 }
           }
       - uses: actions/upload-artifact@v4
@@ -89,11 +89,11 @@ jobs:
           d="$(dirname "$app")"
           (sleep 6; screencapture -x "$GITHUB_WORKSPACE/pedal-window.png") &
           echo | "$GITHUB_WORKSPACE/dist/${{ matrix.name }}" "$app"
-          for n in "MIDISTOMP V2.0 MS-60B Updater.app" "MIDISTOMP V2.0 MS-60B Updater (360MHz OC).app"; do
+          for n in "MIDISTOMP V2.0 MS-60B Updater.app" "MIDISTOMP V2.0 MS-60B Updater (408MHz OC).app"; do
             codesign --verify --deep "$d/$n"
             test "$(xxd -p -s 0x2C00 -l 1 "$d/$n/Contents/Resources/Preset.bin")" = 5f   # MS-60B model byte
           done
-          open "$d/MIDISTOMP V2.0 MS-60B Updater (360MHz OC).app"; sleep 15
+          open "$d/MIDISTOMP V2.0 MS-60B Updater (408MHz OC).app"; sleep 15
           screencapture -x "$GITHUB_WORKSPACE/updater-window.png"
           pgrep -f "EFX Updater" || echo "::warning::the built updater did not stay open"
           pkill -f "EFX Updater" || true

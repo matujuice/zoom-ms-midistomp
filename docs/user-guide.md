@@ -12,7 +12,7 @@ MS-70CDR product shots.</sub>
 New to MIDISTOMP? Read 1 to 3 in order, then jump to what you want to play with.
 
 1. [Overview](#1-overview): what 2.0 adds and which pedals it runs on
-2. [Install and recovery](#2-install-and-recovery): [Windows](#2-install-and-recovery) · [On a Mac](#on-a-mac) · [On Linux](#on-linux) · [Overclock, opt-in: 360 MHz](#overclock-opt-in-360-mhz) · [Recovery and going back to stock](#recovery-and-going-back-to-stock)
+2. [Install and recovery](#2-install-and-recovery): [Windows](#2-install-and-recovery) · [On a Mac](#on-a-mac) · [On Linux](#on-linux) · [Overclock, opt-in: 408 MHz](#overclock-opt-in-408-mhz) · [Recovery and going back to stock](#recovery-and-going-back-to-stock)
 3. [Getting around](#3-getting-around): [The keys](#the-keys) · [Button combos and scrolling](#button-combos-and-scrolling) · [The MENU](#the-menu)
 4. [EFFECT CHAIN ROUTING](#4-effect-chain-routing): [Moving around](#moving-around) · [Routing modes](#routing-modes) · [Node knob pages](#node-knob-pages) · [Safety limiter](#safety-limiter) · [Saving](#saving)
 5. [PERFORM MODE](#5-perform-mode): [Getting in and out](#getting-in-and-out) · [The screen](#the-screen) · [Gestures](#gestures) · [Value, Next, Lag](#every-move-value-next-lag) · [SETUP](#setup) · [LOOPER menu](#the-looper-menu) · [Example](#example-a-transition)
@@ -75,7 +75,7 @@ Your patches are kept, but back them up first anyway, just in case (with your us
 3. Put both files in one folder and open it in File Explorer. With the mouse, drag `ZOOM MS-70CDR v2.10 Updater.exe`
    and drop it on the `MIDISTOMP-builder-Windows.exe` icon (don't run either of them yet). The builder opens a
    window that asks which pedal you will flash: click yours and press **Next**. Then it writes two new files in the same folder: **MIDISTOMP V2.0 Updater.exe** (stock clock —
-   use this one) and **MIDISTOMP V2.0 Updater (360MHz OC).exe** (see [Overclock](#overclock-opt-in-360-mhz)); for
+   use this one) and **MIDISTOMP V2.0 Updater (408MHz OC).exe** (see [Overclock](#overclock-opt-in-408-mhz)); for
    the MS-60B and MS-50G the names say the pedal, like **MIDISTOMP V2.0 MS-50G Updater.exe**. It
    refuses any file that is not Zoom's original, so a wrong download can't produce a broken updater.
    The pedal you pick only sets which model the pedal reports to editors and to Zoom's updaters; MIDISTOMP itself
@@ -115,7 +115,7 @@ flashed to an MS-50G from an Apple Silicon Mac.
 4. A Terminal window asks for Zoom's updater: drag `ZOOM MS-70CDR v2.10 Updater.app` onto that window and press
    Enter. It asks which pedal you will flash (as on Windows, step 3), then writes two apps next to Zoom's app
    and signs them for your Mac: **MIDISTOMP V2.0 Updater.app** (stock
-   clock — use this one) and **MIDISTOMP V2.0 Updater (360MHz OC).app** (see [Overclock](#overclock-opt-in-360-mhz));
+   clock — use this one) and **MIDISTOMP V2.0 Updater (408MHz OC).app** (see [Overclock](#overclock-opt-in-408-mhz));
    for the MS-60B and MS-50G the names say the pedal, like **MIDISTOMP V2.0 MS-50G Updater.app**.
    It refuses anything that is not Zoom's original.
 5. Put the pedal in update mode (step 5 of the Windows steps above) and open **MIDISTOMP V2.0 Updater.app**. It is
@@ -152,17 +152,17 @@ python3 -m venv .venv && .venv/bin/pip install -e .
 ```
 
 It asks which pedal you will flash, then writes both **MIDISTOMP V2.0 Updater.exe** and
-**MIDISTOMP V2.0 Updater (360MHz OC).exe** next to Zoom's updater (with the pedal in the name for an MS-60B or MS-50G).
+**MIDISTOMP V2.0 Updater (408MHz OC).exe** next to Zoom's updater (with the pedal in the name for an MS-60B or MS-50G).
 Running the updaters under Wine, or in a virtual machine with USB passed through, is not tested.
 
-### Overclock, opt-in: 360 MHz
+### Overclock, opt-in: 408 MHz
 
-The builder also writes a second updater that runs the pedal's DSP at 360 MHz instead of the stock 300 MHz, for more
+The builder also writes a second updater that runs the pedal's DSP at 408 MHz instead of the stock 300 MHz, for more
 headroom in a heavy chain. It's off by default and not for every pedal: flash it only on a pedal you've tested at
 that clock, or are willing to test yourself. So far it's been run on an MS-70CDR, an MS-60B and an MS-50G with no issues
-(since v2.0.5: before, it could freeze on patch changes).
+(since v2.0.5, which also moved it from 360 to 408 MHz).
 Everything else about the two updaters is identical — same patches, same effects, same recovery steps. If a pedal
-doesn't boot at 360 MHz, enter update mode and run the stock-clock updater (or Zoom's original) instead.
+doesn't boot at 408 MHz, enter update mode and run the stock-clock updater (or Zoom's original) instead.
 
 ### Recovery and going back to stock
 
