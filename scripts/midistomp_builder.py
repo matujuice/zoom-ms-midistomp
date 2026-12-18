@@ -50,7 +50,7 @@ def identity_tag(name: str = NAME) -> str:
 
 
 def build(updater: Path, out: Path, mac: bool = False, cpu: str | None = None, pedal: str = "ms70cdr") -> int:
-    """cpu: an overclock patch (e.g. "360f" -> patches/cpu-360f.yaml); None keeps stock 300 MHz.
+    """cpu: an overclock patch (e.g. "408f" -> patches/cpu-408f.yaml); None keeps stock 300 MHz.
     pedal: whose model byte the pedal will report (models/*.yaml key)."""
     argv = ["build-mac" if mac else "build", str(updater), "--build-id", "ms70cdr-2.10", "--out", str(out),
             "--stamp", f"version={NAME.split()[-1]}",   # SYSTEM page shows the full V2.0.3; boot and menu stay V2.0

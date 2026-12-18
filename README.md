@@ -197,10 +197,11 @@ the TI C6000 DSP and the same updater layout), so this repo is one codebase with
   flash layout.
 - [zoom-zt2](https://github.com/mungewell/zoom-zt2) by mungewell: SysEx file transfer.
 - Alexander Lim (leemuzkho). The live screens and the zvis kit, the pedal's DSP limit, and the write-up on the
-  MS-series' DSP power sag under input-impedance load that's behind the 360 MHz overclock.
+  MS-series' DSP power sag under input-impedance load that's behind the overclock.
 - Testers: Jannik Aßfalg, Roman Rusinov, nilsjesper and Snozaz. Thank you for flashing betas onto your pedals.
-- Issue reports and ideas behind this release: [Andrhodes](https://github.com/Andrhodes) (Program Change reload, #68)
-  and Roman Rusinov (themanro) again for the SysEx slot-routing report (#72).
+- Issue reports and ideas behind this release: [amr66](https://github.com/amr66) (Program Change patch name, #87),
+  [KohutYan](https://github.com/KohutYan) (NaN across buses, #90, and PR 91), [gramclark](https://github.com/gramclark)
+  (Line Selector routing, #97), and nilsjesper for the MS-50G overclock freeze tests (#79).
 
 > Not affiliated with or supported by Zoom. Flashing modified firmware can brick a pedal.
 

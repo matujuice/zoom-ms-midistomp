@@ -160,7 +160,7 @@ Running the updaters under Wine, or in a virtual machine with USB passed through
 The builder also writes a second updater that runs the pedal's DSP at 408 MHz instead of the stock 300 MHz, for more
 headroom in a heavy chain. It's off by default and not for every pedal: flash it only on a pedal you've tested at
 that clock, or are willing to test yourself. So far it's been run on an MS-70CDR, an MS-60B and an MS-50G with no issues
-(since v2.0.5, which also moved it from 360 to 408 MHz).
+(408 MHz since the flash bus fix; it was 360 MHz before). With it, the DSP limit is 384 instead of 300.
 Everything else about the two updaters is identical — same patches, same effects, same recovery steps. If a pedal
 doesn't boot at 408 MHz, enter update mode and run the stock-clock updater (or Zoom's original) instead.
 
@@ -607,7 +607,7 @@ Settings are kept after power-off. Clock, Start and Stop have no channel, so MID
 
 **Program Change** loads a patch: with START NO. 1, PC 1 = patch 1 … PC 50 = patch 50. With START NO. 0, PC 0 =
 patch 1 … PC 49 = patch 50. Controllers and DAWs that count from 0 (they send PC 0 for their first preset) need START NO. 0,
-or every patch lands one too high. Resending the current patch's number always reloads it exactly as saved, dropping any unsaved knob tweaks.
+or every patch lands one too high. Resending the current patch's number always reloads it exactly as saved, dropping any unsaved knob tweaks. The screen shows the patch name, as on a footswitch change.
 
 **Control Change** turns effects on and off and moves knobs and routing controls (chart below). The screen follows.
 
