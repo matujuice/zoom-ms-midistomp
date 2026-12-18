@@ -28,13 +28,13 @@ from pathlib import Path
 from zoomms import cli, macapp, models
 
 ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent.parent))
-NAME = "MIDISTOMP V2.0.4.2"
+NAME = "MIDISTOMP V2.0.5"
 BASE = ["version-2.0", "boot-logo", "midi-cc", "midi-clock", "midi-settings", "tempo-hold", "scroll"]   # the v1.2 set
 PATCHES = BASE + ["looper", "mixer-m2", "diag", "dsp-limit", "fx-category", "pc-force-reload", "pc-show-name", "sysex-fx-slots", "identity-tag"]   # looper, then mixer-m2, then diag; m0-probe stays test-only
 OUT_NAME = "MIDISTOMP V2.0 Updater.exe"
 OUT_NAME_MAC = "MIDISTOMP V2.0 Updater.app"
-OUT_NAME_OC = "MIDISTOMP V2.0 Updater (360MHz OC).exe"
-OUT_NAME_OC_MAC = "MIDISTOMP V2.0 Updater (360MHz OC).app"
+OUT_NAME_OC = "MIDISTOMP V2.0 Updater (408MHz OC).exe"
+OUT_NAME_OC_MAC = "MIDISTOMP V2.0 Updater (408MHz OC).app"
 TITLE_MAC = "MIDISTOMP V2.0 Updater"        # the Mac title can't be longer than Zoom's 27 characters
 TITLE_OC_MAC = "MIDISTOMP V2.0 OC Updater"
 PEDALS = [("ms70cdr", "MS-70CDR"), ("ms60b", "MS-60B"), ("ms50g", "MS-50G")]   # first is the default
@@ -50,7 +50,7 @@ def identity_tag(name: str = NAME) -> str:
 
 
 def build(updater: Path, out: Path, mac: bool = False, cpu: str | None = None, pedal: str = "ms70cdr") -> int:
-    """cpu: an overclock patch (e.g. "360f" -> patches/cpu-360f.yaml); None keeps stock 300 MHz.
+    """cpu: an overclock patch (e.g. "408f" -> patches/cpu-408f.yaml); None keeps stock 300 MHz.
     pedal: whose model byte the pedal will report (models/*.yaml key)."""
     argv = ["build-mac" if mac else "build", str(updater), "--build-id", "ms70cdr-2.10", "--out", str(out),
             "--stamp", f"version={NAME.split()[-1]}",   # SYSTEM page shows the full V2.0.3; boot and menu stay V2.0
@@ -170,12 +170,10 @@ def run(args: list[str]) -> int:
     if pedal is None:
         print("No pedal chosen. Nothing was written.")
         return 1
-    # Two files from one drag: stock 300 MHz, and an opt-in 360 MHz overclock
-    # build for pedals that have been tested at that clock (70CDR, 60B). One
-    # MS-50G froze on patch changes at 360 MHz (issue #79); still built, but
-    # the final message below warns for that pedal.
+    # Two files from one drag: stock 300 MHz, and an opt-in 408 MHz overclock
+    # build (tested on 70CDR, 60B and 50G since the flash bus fix, issue #79).
     builds = [(updater.with_name(out_name(OUT_NAME_MAC if mac else OUT_NAME, pedal)), None),
-              (updater.with_name(out_name(OUT_NAME_OC_MAC if mac else OUT_NAME_OC, pedal)), "360f")]
+              (updater.with_name(out_name(OUT_NAME_OC_MAC if mac else OUT_NAME_OC, pedal)), "408f")]
     for out, cpu in builds:
         if mac and out.exists():
             print(f"{out} already exists; move it away first. Nothing was written.")
@@ -200,9 +198,7 @@ def run(args: list[str]) -> int:
             else:
                 print(f"\nCould not sign it. In Terminal run:\n{sign}")
         done.append(out)
-    oc_note = ("froze on patch changes on a tested MS-50G; stick to the normal build on that pedal until more units are tested"
-               if pedal == "ms50g" else "only on a pedal tested at that clock")
-    print(f"\nDone: {done[0]} (for the {dict(PEDALS)[pedal]})\nAlso built: {done[1]} (360 MHz overclock, {oc_note})"
+    print(f"\nDone: {done[0]} (for the {dict(PEDALS)[pedal]})\nAlso built: {done[1]} (408 MHz overclock, optional)"
           "\nFlash the one you want in update mode (see the MIDISTOMP user guide).")
     return 0
 

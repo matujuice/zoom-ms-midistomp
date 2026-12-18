@@ -12,7 +12,7 @@ patch stored in flash is never written; the edit buffer is put back at the end.
 
 sweep: each pack effect alone with its defaults, on and off, then each knob from min to max in
 --steps steps; at the end it asks for a full patch with PERFORM running and logs it (watch).
-Numbers are cycles of an 8-frame block; 1% = PERIOD / 100 (54,422 at 300 MHz, 65,306 at 360).
+Numbers are cycles of an 8-frame block; 1% = PERIOD / 100 (54,422 at 300 MHz, 65,306 at 360, 74,014 at 408).
 Needs mido and python-rtmidi. Close the editor and Effect Manager first.
 """
 from __future__ import annotations

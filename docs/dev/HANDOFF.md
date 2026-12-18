@@ -17,7 +17,7 @@ TI compiler `ti-cgt-c6000_8.5.0.LTS` is in Downloads.
 - Firmware: needs Zoom's official MS-70CDR v2.10 updater (never committed; set
   `MIDISTOMP_70CDR_UPDATER` for the tests). Release: push a `vX.Y.Z` tag; the `builder` workflow
   builds the Windows and Mac builders (no Zoom code) and publishes them with
-  `docs/releases/vX.Y.Z.md`. Each builder makes a stock and a "(360MHz OC)" updater.
+  `docs/releases/vX.Y.Z.md`. Each builder makes a stock and a "(408MHz OC)" updater.
 - Effects pack: `py build_all.py`, then `py make_release.py`, then a GitHub release with
   `dist/*.ZDL` and the zip (no CI).
 
