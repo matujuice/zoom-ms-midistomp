@@ -123,6 +123,10 @@ def flash(updater: Path, bad: int | None) -> int:
         if ident:
             break
     version = ident[10:14].decode("ascii", "replace") if ident else None
+    global HEAD, ACK  # talk to the model that answered (0x61 70CDR, 0x5F 60B, 0x58 50G)
+    if ident:
+        HEAD = HEAD[:3] + ident[6:7]
+        ACK = HEAD + bytes([0x00, 0x00, 0xF7])
     print("identity:", version)
     if version != "1.10":
         print("not in update mode (the bootloader answers 1.10): hold the update switch while powering on")
