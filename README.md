@@ -196,8 +196,13 @@ the TI C6000 DSP and the same updater layout), so this repo is one codebase with
 - [Zoom-Firmware-Editor](https://github.com/Barsik-Barbosik/Zoom-Firmware-Editor) by Barsik-Barbosik: the updater
   flash layout.
 - [zoom-zt2](https://github.com/mungewell/zoom-zt2) by mungewell: SysEx file transfer.
-- Alexander Lim (leemuzkho). The live screens and the zvis kit, the pedal's DSP limit, and the write-up on the
-  MS-series' DSP power sag under input-impedance load that's behind the overclock.
+- Alexander Lim (leemuzkho). The overclock's clock recipe and speed table come from his research. Also the live
+  screens and the zvis kit, the pedal's DSP limit, and the write-up on the MS-series' DSP power sag under
+  input-impedance load.
+- [Senty3kat](https://github.com/Senty3kat): the flash and LCD bus dividers that fixed the overclock freeze and set
+  the 408 MHz values come from his [DialUp CFW](https://github.com/Senty3kat/dialup5-cfw), and v2.0.5's mixer fixes
+  were tested on his [zoom-ms-emulator](https://github.com/Senty3kat/zoom-ms-emulator). Also see his
+  [Vocowder ZDL](https://github.com/Senty3kat/Vocowder-ZDL-MS70CDR) and [Doom](https://github.com/Senty3kat/zoom-ms-doom-cfw).
 - Testers: Jannik Aßfalg, Roman Rusinov, nilsjesper and Snozaz. Thank you for flashing betas onto your pedals.
 - Issue reports and ideas behind this release: [amr66](https://github.com/amr66) (Program Change patch name, #87),
   [KohutYan](https://github.com/KohutYan) (NaN across buses, #90, and PR 91), [gramclark](https://github.com/gramclark)
