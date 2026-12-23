@@ -26,6 +26,7 @@ Plans, research and mockups behind MIDISTOMP. User docs are one level up: [user 
 - Looper: [plan](looper-plan.md), [services block](looper-services.md)
 - Master: [screens](master-ui-mockup.html)
 - Diagnostics: [SYSTEM screen](diagnostics-plan.md)
+- Testing DSP cost on the emulator and the pedal: [dsp-testing.md](dsp-testing.md)
 - Overclock: [plan](overclock-plan.md) (shipped in v2.0.4)
 
 ## Open topics
