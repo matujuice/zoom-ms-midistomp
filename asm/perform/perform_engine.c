@@ -216,7 +216,7 @@ static void put(const Tgt *t, int v)
         if (LIVE[t->a] != v) dirty = 1;
         live_set(t->a, v);                      /* mirrors as mixer.S cc */
         if (t->a == S_IN && eff_mode() != 2) live_set(S_INR, v);
-        if (t->a == S_MASTER && LIVE[S_OUT] != 2) live_set(S_MR, v);
+        if (t->a == S_MASTER && eff_out() != 2) live_set(S_MR, v);
     } else if (t->k == K_FX && FX_REC(t->a)[t->b] != v)
         fxw[t->a][t->b] = v;
 }
