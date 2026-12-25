@@ -213,7 +213,7 @@ CMIX = {"C_POLL": "chain_poll", "C_ENGINE": "engine_run", "C_GET": "mix_get", "C
 def test_chain_section_vectors():
     data = _data(CSEC)
     assert CSEC["addr"] == 0xC00F8000 and CSEC["source"] == "asm/mixer/chain_keys.c"
-    assert BASE + len(_data(SEC)) <= CSEC["addr"] and CSEC["addr"] + len(data) <= 0xC0106DC0   # after mixer.S, below R50_COPY
+    assert BASE + len(_data(SEC)) <= CSEC["addr"] and CSEC["addr"] + len(data) <= 0xC01073C0   # after mixer.S, below R50_COPY
     for off in CVEC.values():
         w = _word(data, off // 4)
         assert w & 0x7F == 0x12 and _word(data, off // 4 + 1) == 0x8000   # b .S2 ; nop 5
@@ -359,7 +359,7 @@ def test_m2_build_does_not_overlap():
         chained.update(dict.fromkeys(PEDAL_HOOKS, ["midi-settings write"]))
         chained[0xC00A7638] = ["midi-settings write"]               # version EXIT row, moved again
         assert hit in ([], chained.get(a, [])), hex(a)
-    assert BASE + len(_data(SEC)) <= 0xC0106DC0                     # inside the MOD code area (R50_COPY, R50, looper above)
+    assert BASE + len(_data(SEC)) <= 0xC01073C0                     # inside the MOD code area (R50_COPY, R50, looper above)
 
 
 def _spans(names):

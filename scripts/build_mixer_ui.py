@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 MIX = ROOT / "asm/mixer"
 YAML = ROOT / "patches/mixer-m2.yaml"
 CGT = Path(os.environ.get("TI_CGT", Path.home() / "Downloads/ti-cgt-c6000_8.5.0.LTS"))
-C_ADDR, C_END = 0xC00F8000, 0xC0106DC0         # MOD code area, record 50 (R50, chain.h) above
+C_ADDR, C_END = 0xC00F8000, 0xC01073C0         # MOD code area, record 50 (R50, chain.h) above
 FAR_ADDR = 0xC00F7000                           # the C's zeroed variables (.far), after mixer.S, below C_ADDR
 LOW_ADDR = 0xC00F6900                           # the C's .switch, .fardata, some .const (C space is full): right after mixer.S, below FAR_ADDR
 LOW_IMG = b""
@@ -89,9 +89,11 @@ def build_c(stub: bool = False, listing: list | None = None) -> bytes:
     ui = [PERF / "perform_keys.c", PERF / "perform_draw.c"]
     srcs += ui if not stub and all(f.is_file() for f in ui) else [PERF / "perform_ui_stub.c"]
     with tempfile.TemporaryDirectory() as tmp:
-        # UI code for space (-ms0; push / pop without RTS helpers), the audio path for speed
+        # Keep the DSP fast. chain_draw needs -ms0 for inline remainder (no RTS).
         fast = [s for s in srcs if s.name in ("engine.c", "perform_engine.c")]
-        for group, opt in ((fast, []), ([s for s in srcs if s not in fast], ["-ms0", "--disable_push_pop"])):
+        small = [s for s in srcs if s not in fast and s != draw]
+        for group, opt in ((fast, []), ([draw], ["-ms0", "--disable_push_pop"]),
+                           (small, ["-ms1", "--disable_push_pop"])):
             _run(CL + ["-O2", *opt, "--mem_model:data=far", "--mem_model:const=far", f"-I{MIX}", f"-I{PERF}", "-c"]
                  + [str(s) for s in group], tmp)
         objs = [s.stem + ".obj" for s in srcs]
