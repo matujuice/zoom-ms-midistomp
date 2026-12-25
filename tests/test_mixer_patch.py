@@ -245,13 +245,13 @@ def test_idle_kaleido_hook_and_settings_bits():
     assert callp_target(site, old) == 0xC00D13B4
     assert callp_target(site, new) == CSEC["addr"] + CVEC["idle_ev"]
     assert old & ~0x0FFFFF80 == new & ~0x0FFFFF80                   # same op, same p-bit
-    assert _data(SEC)[PEDAL + 1:PEDAL + 3] == bytes(2)               # IDLE, IDLE_SHOWN: OFF until unpack
+    assert _data(SEC)[PEDAL + 1:PEDAL + 4] == bytes(3)               # IDLE, IDLE_SHOWN, SERIAL_PRE
     h = (ROOT / "asm/mixer/chain.h").read_text()
-    for name, off in {"IDLE": PEDAL + 1, "IDLE_SHOWN": PEDAL + 2}.items():
+    for name, off in {"IDLE": PEDAL + 1, "IDLE_SHOWN": PEDAL + 2, "SERIAL_PRE": PEDAL + 3}.items():
         assert re.search(rf"#define {name} .*MIXER_BASE \+ {off}\)", h), name
     m = (ROOT / "asm/master/master.h").read_text()
     assert f"#define MS_IDLE_SHOWN (*(volatile unsigned char *)0x{BASE + PEDAL + 2:08X})" in m
-    src = (ROOT / "asm/mixer/pedal_in.c").read_text()
+    src = (ROOT / "asm/mixer/pedal_in.c").read_text()                # record 50 byte 23: see test_four_cable.py
     assert "#define ROW_SERIAL 9" in src and '"4CM SER FX"' in src
     assert re.search(r"set_count\[ROWS\] = \{3, 2, 2, 2, 2, 4, 10, 2, 3, 2, 5, 0\}", src)
 
