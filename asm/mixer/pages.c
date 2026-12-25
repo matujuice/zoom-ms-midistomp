@@ -56,14 +56,14 @@ static const Knob *knob_at(int p, int k)
 {
     int i = (p - first[p]) * 3 + k;   /* the node's knob i: 3 per page, no gaps */
     if (p == PG_IN && eff_mode() == 2) return i == 0 ? &k_inl : i == 1 ? &k_inr : 0;
-    if (p == PG_OUT && LIVE[S_OUT] == 2) return i == 0 ? &k_mastl : i == 1 ? &k_mastr : 0;
+    if (p == PG_OUT && eff_out() == 2) return i == 0 ? &k_mastl : i == 1 ? &k_mastr : 0;
     if (p == PG_ROUTE && i == 1 && !PEDAL) return &k_mode;
     return i < kn[p] ? &knobs[kbase[p] + i] : 0;
 }
 
 static int value(const Knob *kn)
 {
-    int v = kn->s == S_MODE ? eff_mode() : LIVE[kn->s];
+    int v = kn->s == S_MODE ? eff_mode() : kn->s == S_OUT ? eff_out() : LIVE[kn->s];
     return v > kn->max ? kn->max : v;
 }
 
@@ -105,7 +105,7 @@ void pages_build(Pages *p)
             else num(buf[k] + 1, 2 * (v < 50 ? 50 - v : v - 50));
             p->text[k] = buf[k];
         }
-        if ((kn->s == S_XF && LIVE[S_OUT] == 2) || (kn->s == S_SEND && eff_mode() == 2))
+        if ((kn->s == S_XF && eff_out() == 2) || (kn->s == S_SEND && eff_mode() == 2))
             p->text[k] = "-", p->val[k] = 0;   /* does nothing now: Split output / Split input */
     }
 }
@@ -133,11 +133,11 @@ int pages_key(int ev, int steps)
     int pg = page(), v;
     if (ev >= 160 && ev <= 162) {
         kn = knob_at(pg, ev - 160);
-        if (!kn) return 0;
+        if (!kn || (kn->s == S_OUT && forced_split())) return 0;
         v = value(kn) + knob_step(ev, steps, kn->max);   /* 1 per detent while slow, as stock params */
         LIVE[kn->s] = v < 0 ? 0 : v > kn->max ? kn->max : v;
         if (kn->s == S_IN && eff_mode() != 2) LIVE[S_INR] = LIVE[S_IN];   /* not Split: knob 1 drives both sides */
-        if (kn->s == S_MASTER && LIVE[S_OUT] != 2) LIVE[S_MR] = LIVE[S_MASTER];
+        if (kn->s == S_MASTER && eff_out() != 2) LIVE[S_MR] = LIVE[S_MASTER];
         UI_REFRESH();
         EVENT_POST(MAILBOX, 0x40);
         return 1;

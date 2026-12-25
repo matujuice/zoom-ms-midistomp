@@ -251,10 +251,9 @@ def test_idle_kaleido_hook_and_settings_bits():
         assert re.search(rf"#define {name} .*MIXER_BASE \+ {off}\)", h), name
     m = (ROOT / "asm/master/master.h").read_text()
     assert f"#define MS_IDLE_SHOWN (*(volatile unsigned char *)0x{BASE + PEDAL + 2:08X})" in m
-    src = (ROOT / "asm/mixer/pedal_in.c").read_text()                # record 50 byte 23: IDLE bits 1-3
-    assert "rec[23] |= PEDAL << 7 | IDLE << 1;" in src
-    assert "int v = rec[23] >> 1 & 7;" in src and "IDLE = v > 4 ? 0 : v;" in src
-    assert re.search(r"set_count\[ROWS\] = \{3, 2, 2, 2, 2, 4, 10, 2, 2, 5, 0\}", src)
+    src = (ROOT / "asm/mixer/pedal_in.c").read_text()
+    assert "#define ROW_SERIAL 9" in src and '"4CM SER FX"' in src
+    assert re.search(r"set_count\[ROWS\] = \{3, 2, 2, 2, 2, 4, 10, 2, 3, 2, 5, 0\}", src)
 
 
 def test_perform_screen_11_hooks():

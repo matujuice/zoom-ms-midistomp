@@ -19,9 +19,11 @@
 /* Mixer data (mixer.S, BASE 0xC00F6000). */
 #define MIXER_BASE 0xC00F6000u
 #define SHOWN (*(volatile unsigned char *)(MIXER_BASE + 78))  /* LIMIT tag shown */
-#define PEDAL (*(volatile unsigned char *)(MIXER_BASE + 176)) /* PEDAL INPUT: 1 = STEREO (pedal_in.c) */
+#define PEDAL (*(volatile unsigned char *)(MIXER_BASE + 176)) /* PEDAL INPUT: 1 = STEREO, 2 = 4CM */
+#define INPUT_4CM 2
 #define IDLE (*(volatile unsigned char *)(MIXER_BASE + 177))  /* IDLE KALEIDO 0 OFF, 1-4 10 S..2 MIN (pedal_in.c) */
 #define IDLE_SHOWN (*(volatile unsigned char *)(MIXER_BASE + 178)) /* KALEIDO opened by idle_ev (master.c MS_IDLE_SHOWN) */
+#define SERIAL_PRE (*(volatile unsigned char *)(MIXER_BASE + 179)) /* Serial FX before external amp */
 #define MENUSCR ((volatile unsigned char *)(MIXER_BASE + 184))
 #define LIVE ((volatile unsigned char *)(MIXER_BASE + 224))   /* [24] settings of the patch played */
 #define LAYOUT (LIVE + 12)      /* [6] bus of each slot (settings 12-17) */
@@ -30,7 +32,7 @@
 #define R50_COPY 0xC01073C0u    /* [R50_SIZE] the record store compaction buffer (mixer-m2.yaml) */
 
 /* Settings: LIVE[S_*]. Levels 0-150, 100 = unity; Send and Crossfade 0-100. */
-#define S_MODE 0                /* 0 Serial, 1 Parallel, 2 Split, 3 Mono Serial (2, 3: STEREO only) */
+#define S_MODE 0                /* 0 Serial, 1 Parallel, 2 Split, 3 Mono Serial (2, 3: STEREO or 4CM) */
 #define S_SEND 1
 #define S_IN 2                  /* Input Level (Split: Input L) */
 #define S_RA 3                  /* [ROUTE] Bus A / B Level */
@@ -50,11 +52,20 @@
 #define NSET 24
 
 /* The mode that plays: Split and Mono Serial fall back with a MONO input. */
-static inline int eff_mode(void)
+static inline int input_mode(int input)
 {
     int m = LIVE[S_MODE] & 3;
-    return m > 1 && !PEDAL ? m == 2 : m;
+    return m > 1 && !input ? m == 2 : m;
 }
+
+static inline int eff_mode(void)
+{
+    return input_mode(PEDAL);
+}
+
+/* pedal_in.c: 4CM Split overrides Output without editing the patch. */
+int forced_split(void);
+int eff_out(void);
 
 /* Parallel, and Send and Crossfade point at opposite buses: nothing comes out
  * (mockup silent()): a ! on [MIX]. */

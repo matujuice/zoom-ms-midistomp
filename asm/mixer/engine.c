@@ -14,6 +14,9 @@
  *            Split: L = A summed, R = B summed, no crossfade.
  *   POST     the POST slots
  *   OUT      x Master (Output Split: Master L / Master R), then the limiter.
+ *   4CM      L OUT feeds the external processor, R IN returns from it.
+ *            Split groups PRE with A and POST with B. Otherwise save the
+ *            send before running the rest of the chain on the return.
  * Gains are recomputed every block and smoothed (g += (target - g) / 4), so
  * knob and CC moves don't step. No RTS: no float division, no libc. */
 #include "chain.h"
@@ -33,6 +36,7 @@ static unsigned dg_cyc[7];      /* [0] perf_block, [1 + s] slot s (diag_end clea
 #define S ((float *)0x11F03B80)         /* split copy (free L1D, M0) */
 #define A ((float *)0x11F03BC0)         /* bus A result */
 #define T ((float *)0x11F03C00)         /* PRE's direct out, kept while the buses run (free L1D) */
+#define DRY ((float *)0x11F03838)       /* ctx[4]: mono dry audio, followed by OS peak data */
 #define ACC ((float *)0x11F03778)       /* ctx[6]: direct-to-output (LineSel), stock adds it after the chain */
 #define FX_TABLE ((void (*const *)(void *))0xC00EE930)  /* audio function of each slot */
 #define STATE0 0x11F03000u              /* slot state blocks, 212 B each */
@@ -133,27 +137,89 @@ static void bus_join(float *d)
     }
 }
 
+/* 4CM Split: bit 1 of the zone is clear for PRE and A, set for B and POST.
+ * Some effects also read ctx[4]. Replace only its eight dry samples (the
+ * next eight words are OS peaks), then put them back. */
+#pragma FUNC_CANNOT_INLINE(run_side)
+static void run_side(int bus, int side)
+{
+    float saved[8];
+    int i;
+    for (i = 0; i < 8; i++) {
+        saved[i] = DRY[i];
+        DRY[i] = S[side + i];
+    }
+    run(bus, 2);
+    for (i = 0; i < 8; i++)
+        DRY[i] = saved[i];
+}
+
+/* Other 4CM routes: S holds the return just until the send is saved.
+ * The buses can then reuse S, A and T as usual. Keep the two eight-sample
+ * copies on the stack: the scratch buffers above are live during Parallel. */
+typedef struct { float send[8], dry[8]; } Insert;
+
+#pragma FUNC_CANNOT_INLINE(insert_start)
+static void insert_start(Insert *loop, int mode, int serial_pre)
+{
+    int i;
+    for (i = 0; i < 8; i++) {
+        loop->dry[i] = DRY[i];
+        S[i] = F[i + 8];
+        F[i + 8] = DRY[i] = F[i];
+        ACC[i] = ACC[i + 8] = 0;
+    }
+    if (mode || serial_pre)
+        run(PRE, mode ? 3 : 0);     /* Parallel and Mono Serial: PRE. Serial PRE: all slots. */
+    for (i = 0; i < 8; i++) {
+        loop->send[i] = (F[i] + F[i + 8] + ACC[i] + ACC[i + 8]) * 0.5f;
+        F[i] = F[i + 8] = DRY[i] = S[i];
+        ACC[i] = ACC[i + 8] = 0;
+    }
+}
+
+#pragma FUNC_CANNOT_INLINE(insert_end)
+static void insert_end(Insert *loop, float send_gain, float return_gain)
+{
+    int i;
+    for (i = 0; i < 8; i++) {
+        DRY[i] = loop->dry[i];
+        F[i + 8] = (F[i] + F[i + 8]) * 0.5f * return_gain;
+        F[i] = loop->send[i] * send_gain;
+    }
+}
+
 void engine_run(void)
 {
-    int mode, par, out, i;
+    int mode, par, out, i, input, four_cm, split_io, insert, serial_pre;
+    Insert loop;
     float x, xa, xb, ma, mb;
     unsigned t0 = TSCL;
 
     perf_block();
     dg_cyc[0] = TSCL - t0;
-    mode = eff_mode(); par = mode == 1 || mode == 2; out = LIVE[S_OUT];
+    /* Read INPUT once for the whole block. Only Split has a bus on each side. */
+    input = PEDAL;
+    four_cm = input == INPUT_4CM;
+    mode = input_mode(input);
+    par = mode == 1 || mode == 2;
+    split_io = four_cm && mode == 2;
+    insert = four_cm && mode != 2;
+    serial_pre = SERIAL_PRE;
+    out = split_io ? 2 : LIVE[S_OUT];
     sm(&G[G_IN], pct(S_IN));
     sm(&G[G_INR], pct(mode == 2 ? S_INR : S_IN));
-    gain2(F, G[G_IN], G[G_INR]);
+    gain2(F, G[G_IN], insert ? 1.0f : G[G_INR]);
+    if (insert) insert_start(&loop, mode, serial_pre);
 
     if (!par) {
         if (mode == 3) {
-            run(PRE, 3);
+            if (!insert) run(PRE, 3);
             mono(F);
             run(BUS_A, 3);
             run(BUS_B, 3);
             run(POST, 3);
-        } else
+        } else if (!insert || !serial_pre)
             run(PRE, 0);                /* Serial: every slot, in slot order */
     } else {
         /* [ROUTE] */
@@ -188,16 +254,19 @@ void engine_run(void)
 
         /* A bus's direct out (a LineSel turned off) joins that bus's result, so it
          * follows the bus's level, crossfade and mute (#97); PRE's stays direct. */
-        run(PRE, 3);
+        if (!four_cm) run(PRE, 3);         /* 4CM runs PRE in insert_start or run_side */
         for (i = 0; i < 16; i++) {
             S[i] = F[i];
+            if (four_cm) ACC[i] = 0.0f;   /* no direct path from the return to the send */
             T[i] = ACC[i];
         }
         feed(S, G[G_A], mode == 2, 0);
-        run(BUS_A, 3);
+        if (split_io) run_side(PRE, 0);
+        else run(BUS_A, 3);
         bus_join(A);
         feed(S, G[G_B], mode == 2, 8);
-        run(BUS_B, 3);
+        if (split_io) run_side(BUS_B, 8);
+        else run(BUS_B, 3);
         bus_join(F);
         if (out == 2)                           /* Split: A -> L, B -> R, never combined */
             for (i = 0; i < 8; i++) {
@@ -219,7 +288,9 @@ void engine_run(void)
             if (out == 1)
                 mono(F);
         }
-        run(POST, 3);
+        /* Parallel with Split output: fold the two buses before POST. */
+        if (insert && out == 2) mono(F);
+        if (!split_io) run(POST, 3);
     }
 
     for (i = 0; i < 16; i++) {          /* Acc through Master, the limiter and MASTER too, not after them */
@@ -228,7 +299,9 @@ void engine_run(void)
     }
     sm(&MASTER_G, pct(S_MASTER));
     sm(&G[G_MR], pct(par && out == 2 ? S_MR : S_MASTER));
-    gain2(F, MASTER_G, G[G_MR]);
+    /* Shared Master sets the return level only. Split output has a send level too. */
+    if (insert) insert_end(&loop, par && out == 2 ? MASTER_G : 1.0f, G[G_MR]);
+    else gain2(F, MASTER_G, G[G_MR]);
     limit();
     if (MS_ON)
         MS_TAP(t0);

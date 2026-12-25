@@ -57,7 +57,7 @@
         .equ    PG_OUT, 6
         .equ    UI, BASE + 136              ; [8] Effect Chain UI state (chain.h)
         .equ    GAINS, BASE + 144           ; [8 floats] engine.c
-        .equ    PEDAL, BASE + 176           ; PEDAL INPUT: 1 = STEREO (pedal_in.c)
+        .equ    PEDAL, BASE + 176           ; PEDAL INPUT: 1 = STEREO, 2 = 4CM (pedal_in.c)
         .equ    MENUSCR, BASE + 184         ; [7] the screen of each menu entry (menu_enter.S)
         .equ    MENU7, BASE + 196           ; menu entry names (menu_draw.S)
         .equ    LIVE, BASE + 224            ; [24] settings of the patch played (chain.h)
@@ -173,7 +173,7 @@ vectors:
         .word   0, 0                        ; +128 PAGE
         .byte   0, 0, BUS_A, 0, NONE, 0, 0, PG_OUT ; +136 UI (chain.h): CUR SEL BUSROW DELP ADDBUS FROMCHAIN PFIRST PLAST
         .word   0, 0, 0, 0, 0, F_ONE, 0, 0  ; +144 GAINS: In, SendA, SendB, cA, cB, limiter, InR, MasterR
-        .byte   0, 0, 0, 0, 0, 0, 0, 0  ; +176 PEDAL, +177 IDLE, +178 IDLE_SHOWN (chain.h), then free to +184
+        .byte   0, 0, 0, 0, 0, 0, 0, 0  ; +176 PEDAL, +177 IDLE, +178 IDLE_SHOWN (chain.h), +179 SERIAL_PRE, then free
         ; +184 MENUSCR: entries 0-1 stock, 2 PERFORM MODE (screen 11), 3 MASTER (11), 4 SETTINGS (1),
         ; 5 the version entry (9), 6 KALEIDO (11); [7] the entry last opened (menu_enter.S).
         ; MIDI SETTINGS is the last SETTINGS row (pedal_in.c).
@@ -756,7 +756,9 @@ cc_ours:
         cmpeq   .L2X    S_IN, a2, b0
   [!a1] mvk     .S2     0, b0
   [b0]  stb     .D1T1   a5, *+a0[S_INR]
-        cmpeq   .L1     2, a7, a1           ; output Split
+        cmpeq   .L1     2, a4, a1           ; 4CM with Split input forces independent Masters
+  [a1]  cmpeq   .L1     2, a6, a1
+  [!a1] cmpeq   .L1     2, a7, a1           ; otherwise follow Output Mode
         cmpeq   .L2X    S_MASTER, a2, b1
   [a1]  mvk     .S2     0, b1
   [b1]  stb     .D1T1   a5, *+a0[S_MR]

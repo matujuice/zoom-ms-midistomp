@@ -38,8 +38,8 @@ void chain_build(Chain *c)
     if (n < 0) n = 0;
     c->n = n;
     c->mode = eff_mode();
-    c->stereo = PEDAL;
-    c->out = LIVE[S_OUT] > 2 ? 0 : LIVE[S_OUT];
+    c->stereo = PEDAL != 0;
+    c->out = eff_out();
     for (b = 0; b < 2; b++)             /* Solo overrides Mute; Serial has no [MIX] */
         c->mute[b] = !PAR(c) ? 0 : LIVE[S_SOLO] ? LIVE[S_SOLO] != b + 1 : LIVE[S_MUTEA + b] != 0;
     c->silent = mix_silent();
@@ -310,10 +310,11 @@ int chain_key(int ev, int steps)
             chain_build(&c);
         }
     } else if (ev == 162) {
-        if (c.sel && c.cur == IT_ROUTE) {    /* Mode, straight from the chain (Split, Mono Serial: STEREO) */
+        if (c.sel && c.cur == IT_ROUTE) {    /* Mode, straight from the chain (Split, Mono Serial: STEREO or 4CM) */
             n = c.mode + steps;
             LIVE[S_MODE] = n < 0 ? 0 : n > (PEDAL ? 3 : 1) ? (PEDAL ? 3 : 1) : n;
         } else if (c.sel && c.cur == IT_MIX) {   /* Output Mode: Stereo / Mono / Split */
+            if (forced_split()) return 0;
             n = c.out + steps;
             LIVE[S_OUT] = n < 0 ? 0 : n > 2 ? 2 : n;
         } else if (c.sel && PAR(&c) && on_bus(&c, c.cur)) swap_bus(&c);
