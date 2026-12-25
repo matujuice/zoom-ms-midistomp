@@ -41,7 +41,7 @@ piles a lot of fun on top:
 - **DSP 300:** the DSP limit goes from 225 to 300, and the MENU title bar counts the patch's DSP and the CPU load.
 - **MIDI:** Program Change, Control Change for every effect, knob and routing control, MIDI clock and Start/Stop.
 - **SYSTEM:** version, CPU load, and the load of each effect and each part of MIDISTOMP.
-- **QOL improvements:** EXIT goes back to the MENU entry you left, INPUT MONO/STEREO in SETTINGS, Input and Master
+- **QOL improvements:** EXIT goes back to the MENU entry you left, INPUT MONO/STEREO/4CM in SETTINGS, Input and Master
   levels up to 150, and everything from v1.2: Tempo Lock, HOLD FOR, button combos and faster
   scrolling.
 
@@ -278,8 +278,8 @@ effects off. The icon in `[ROUTE]` and `[MIX]` shows the current mode.
 |---|---|---|
 | **Serial** | as stock: one line through every effect. `[MIX]` and the bus rows disappear | |
 | **Parallel** | Pre, then the signal splits into Bus A and Bus B, which merge again at `[MIX]` | |
-| **Split** | the L input goes to Bus A only, the R input to Bus B only | INPUT: STEREO |
-| **Mono Serial** | as Serial, but L and R are summed to mono at `[ROUTE]` | INPUT: STEREO |
+| **Split** | the L input goes to Bus A only, the R input to Bus B only | INPUT: STEREO or 4CM |
+| **Mono Serial** | as Serial, but L and R are summed to mono at `[ROUTE]` | INPUT: STEREO or 4CM |
 
 In the Serial modes the effects run in this order: Pre, Bus A, Bus B, Post. Each effect remembers its bus, so going
 back to Parallel restores the layout.
@@ -294,9 +294,10 @@ back to Parallel restores the layout.
 
 <p><img src="img/ms70cdr-stereo.jpg" alt="An MS-70CDR wired in stereo: IN L/R and OUT L/R" width="420"></p>
 
-Split and Mono Serial need a stereo input: two cables into the L and R inputs, and SETTINGS > INPUT set to STEREO.
+Split and Mono Serial need both inputs. Set SETTINGS > INPUT to STEREO for a stereo source,
+or [4CM](#settings) for an external processor between L OUT and R IN.
 
-With Split input or Split output, only effects that process L and R fully apart keep the two sides separate. Most
+In ordinary STEREO mode with Split input or Split output, only effects that process L and R fully apart keep the two sides separate. Most
 others mix one side into the other. That can be useful on purpose, so nothing stops it.
 
 ### Node knob pages
@@ -682,7 +683,8 @@ MENU > **SETTINGS** holds the stock rows plus these:
 |---|---|---|
 | **HOLD FOR** | TUNER / TEMPO / MOMENTARY | what holding the footswitch does (below) |
 | **TEMPO LOCK** | OFF / ON | ON: changing patch keeps the current tempo ([Tempo Lock](#tempo-lock)) |
-| **INPUT** | MONO / STEREO | which input the pedal has (below) |
+| **INPUT** | MONO / STEREO / 4CM | which input the pedal has (below) |
+| **4CM SER FX** | PRE / POST | all Serial effects before or after the external processor |
 | **IDLE KALEIDO** | OFF / 10 S / 30 S / 1 MIN / 2 MIN | not OFF: [KALEIDO](#kaleido) opens at power-on and after that long untouched on the play screen |
 | **MIDI** | opens the MIDI menu | [MIDI menu](#midi-menu) |
 
@@ -696,6 +698,27 @@ MENU > **SETTINGS** holds the stock rows plus these:
 **INPUT:** the firmware can't tell the pedals apart, so tell it. **STEREO** on an MS-70CDR gives the Split and Mono
 Serial modes. **MONO** (default) is for the MS-50G and MS-60B: those modes are not offered, and a patch that uses
 them plays Split as Parallel and Mono Serial as Serial.
+
+**4CM** on the MS-70CDR uses L OUT as the external processor send, R IN as its
+return, and R OUT as the final mono output. Connect the guitar to L IN. Disconnect
+the return before changing INPUT, resetting settings or changing firmware.
+Select 4CM, exit SETTINGS to save, and verify it after restart before wiring the loop.
+
+| ROUTE | Before external processor | After external processor |
+|---|---|---|
+| Serial | All slots if 4CM SER FX = PRE | All slots if POST (default) |
+| Mono Serial | PRE | Mono return → A → B → POST |
+| Parallel | PRE | Parallel A and B → MIX → POST |
+| Split | PRE and A | B and POST |
+
+ROUTE changes from the pedal, CC 93 and Perform take effect on the next processed
+block. The Serial placement setting is global. Serial modes ignore MIX. Parallel
+keeps send, crossfade, phase, mute and solo. With Parallel and Split output, the
+two bus outputs are averaged before POST. Stereo output is folded after POST.
+Split routing forces independent outputs regardless of the stored MIX setting.
+Each side retains its gains, mute and solo, so silencing one side can silence the rig.
+With a shared Master, only the final return volume changes. In Split output on
+Parallel or Split routing, Master L sets send level and Master R sets return level.
 
 ### Tempo Lock
 
