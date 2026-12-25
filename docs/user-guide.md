@@ -713,7 +713,10 @@ Select 4CM, exit SETTINGS to save, and verify it after restart before wiring the
 
 ROUTE changes from the pedal, CC 93 and Perform take effect on the next processed
 block. The Serial placement setting is global. Serial modes ignore MIX. Parallel
-keeps send, crossfade, phase, mute and solo. With Parallel and Split output, the
+keeps send, crossfade, phase, mute and solo. In 4CM Parallel with Mono or Stereo
+output, the two crossfade gains are scaled to sum to one before bus levels, mute,
+solo and phase. This keeps identical signals at the same level across the fade
+while preserving the A/B ratio. With Parallel and Split output, the
 two bus outputs are averaged before POST. Stereo output is folded after POST.
 Split routing forces independent outputs regardless of the stored MIX setting.
 Each side retains its gains, mute and solo, so silencing one side can silence the rig.

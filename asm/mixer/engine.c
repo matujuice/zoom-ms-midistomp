@@ -242,6 +242,15 @@ void engine_run(void)
             xa = min1(2.0f - 2.0f * x);
             xb = min1(2.0f * x);
         }
+        if (insert && out != 2) {              /* 4CM Parallel: keep identical returns at unity */
+            float sum = xa + xb, r = _rcpsp(sum);
+            r = r * (2.0f - sum * r);
+            /* Keep the same combined gain as Split in the ramps. Halve
+             * the sum below, as mono() does for Parallel with Split out. */
+            r += r;
+            xa *= r;
+            xb *= r;
+        }
         if (LIVE[S_SOLO]) {                     /* Solo overrides Mute */
             ma = LIVE[S_SOLO] == 1;
             mb = LIVE[S_SOLO] == 2;
@@ -275,6 +284,11 @@ void engine_run(void)
                 F[i + 8] = G[G_CB] * b * 0.5f;
             }
         else {
+            float ca = G[G_CA], cb = G[G_CB];
+            if (insert) {
+                ca *= 0.5f;
+                cb *= 0.5f;
+            }
             /* A NaN bus (a stock effect reading a slot's stale ctx[3], pack
              * #41 / #90) is silenced on its own before the sum: 0 x NaN is
              * NaN, so it would kill the other bus too, and POST effects
@@ -283,7 +297,7 @@ void engine_run(void)
                 float a = A[i], b = F[i];
                 if (!(a * 0.0f == 0.0f)) a = 0.0f;  /* NaN or Inf */
                 if (!(b * 0.0f == 0.0f)) b = 0.0f;
-                F[i] = G[G_CA] * a + G[G_CB] * b;
+                F[i] = ca * a + cb * b;
             }
             if (out == 1)
                 mono(F);

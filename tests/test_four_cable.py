@@ -96,7 +96,7 @@ static void isolation(int mode, int out, int pre)
     block(0, 0.25f);
     for (i = 0; i < 8; i++) {
         assert(F[i] == 0 && F[i + 8] > 0);
-        if (!direct) assert(F[i + 8] == (mode == 1 && out != 2 ? 0.5f : 0.25f));
+        if (!direct) assert(F[i + 8] == 0.25f);
     }
     for (i = 0; i < 6; i++) {
         int send = mode == 0 ? pre : mode == 2 ? LAYOUT[i] <= BUS_A : LAYOUT[i] == PRE;
@@ -108,6 +108,54 @@ static void isolation(int mode, int out, int pre)
         assert(DRY[i] == 0.375f);
     }
     assert(LIVE[S_MODE] == mode && LIVE[S_OUT] == out);
+}
+
+/* Let the gain ramps settle after a mode or crossfade change. */
+static void check_level(float l, float r, float send, float ret)
+{
+    int i;
+    for (i = 0; i < 80; i++) block(l, r);
+    assert(F[0] > send - 0.00001f && F[0] < send + 0.00001f);
+    assert(F[8] > ret - 0.00001f && F[8] < ret + 0.00001f);
+}
+
+static void crossfade(void)
+{
+    int i, out, curve, x;
+    LIVE[S_MODE] = 1;
+    for (i = 0; i < 6; i++) LAYOUT[i] = POST;
+    LAYOUT[0] = BUS_A;
+    LAYOUT[1] = BUS_B;
+    for (out = 0; out < 3; out++) {
+        LIVE[S_OUT] = out;
+        for (curve = 0; curve < 3; curve++) {
+            LIVE[S_CURVE] = curve;
+            for (x = 0; x <= 100; x++) {
+                LIVE[S_XF] = x;
+                check_level(0.125f, 0.25f, 0.125f, 0.25f);
+            }
+        }
+    }
+    LIVE[S_CURVE] = 1;
+    LIVE[S_XF] = 25;    /* DJ: A:B = 2:1 */
+    LIVE[S_MA] = 50;
+    for (out = 0; out < 3; out++) {
+        LIVE[S_OUT] = out;
+        check_level(0, 0.375f, 0, out == 2 ? 0.28125f : 0.25f);
+    }
+    LIVE[S_MA] = 100;
+    LIVE[S_XF] = 50;
+    for (i = 0; i < 2; i++) {
+        PEDAL = i;
+        for (out = 0; out < 2; out++) {
+            LIVE[S_OUT] = out;
+            for (curve = 0; curve < 3; curve++) {
+                float level = curve ? 0.5f : 0.34375f;
+                LIVE[S_CURVE] = curve;
+                check_level(0.25f, 0.25f, level, level);
+            }
+        }
+    }
 }
 
 static void levels(void)
@@ -123,14 +171,14 @@ static void levels(void)
             LIVE[S_MODE] = mode;
             block(0.25f, 0.5f);
             if (!mode) assert(F[0] == (pre ? 0.015625f : 0.25f) && F[8] == (pre ? 0.5f : 0.03125f));
-            if (mode == 1) assert(F[0] == 0.125f && F[8] == 0.25f);
+            if (mode == 1) assert(F[0] == 0.125f && F[8] == 0.125f);
             if (mode == 2) assert(F[0] == 0.0625f && F[8] == 0.125f);
             if (mode == 3) assert(F[0] == 0.125f && F[8] == 0.0625f);
         }
     LIVE[S_MODE] = 1;
     LIVE[S_SOLO] = LIVE[S_MUTEA] = LIVE[S_PHASE] = 1;
     for (i = 0; i < 100; i++) block(0, 0.5f);    /* let the gains settle: solo A beats mute */
-    assert(F[0] == 0 && F[8] > 0.124f && F[8] < 0.126f);
+    assert(F[0] == 0 && F[8] > 0.0624f && F[8] < 0.0626f);
 }
 
 int main(int argc, char **argv)
@@ -151,6 +199,10 @@ int main(int argc, char **argv)
         DRY[i] = 0.375f;
     }
     MASTER_G = 1;
+    if (!strcmp(argv[1], "crossfade")) {
+        crossfade();
+        return 0;
+    }
     if (!strcmp(argv[1], "levels")) {
         levels();
         return 0;
@@ -195,6 +247,6 @@ def exe(tmp_path_factory):
     return out
 
 
-@pytest.mark.parametrize("case", ["settings", "isolation", "levels"])
+@pytest.mark.parametrize("case", ["settings", "isolation", "levels", "crossfade"])
 def test_four_cable(exe, case):
     subprocess.run([str(exe), case], check=True)
